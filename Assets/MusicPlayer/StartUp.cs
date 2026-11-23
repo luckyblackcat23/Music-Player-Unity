@@ -32,7 +32,7 @@ public class StartUp : MonoBehaviour
     {
         document.RegisterUIReloadCallback(OnUIReload);
 
-        Application.targetFrameRate = 25;
+        Application.targetFrameRate = 30;
 
         StartCoroutine(StartUpWait());
 

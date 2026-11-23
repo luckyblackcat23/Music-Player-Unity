@@ -56,14 +56,10 @@ public static class SaveManager
             saveFiles.Add(file);
     }
 
-    //call some other way if used elsewhere
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     public static void Initialize()
     {
         Application.quitting += OnQuit;
-
-        if (!Directory.Exists(Globals.SaveFolderPath))
-            Directory.CreateDirectory(Globals.SaveFolderPath);
     }
     
     //[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -107,8 +103,18 @@ public class SaveFile
 
     public IReadOnlyDictionary<string, string> Values => values;
 
-    public event Action<string> OnValueChanged;
+    public event Action<string> OnValueChanged; 
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="fileName"></param>
+    /// <param name="fileEnding"></param>
+    /// <param name="savePath"></param>
+    /// <param name="createIfNotFound">
+    /// Mainly for debugging. You'd normally always want this to be true
+    /// </param>
+    /// <exception cref="ArgumentNullException"></exception>
     public SaveFile(string fileName, string fileEnding = ".txt", string savePath = null, bool createIfNotFound = true)
     {
         if (fileName == null)
@@ -120,6 +126,17 @@ public class SaveFile
 
         if (!File.Exists(SavedPath))
         {
+            Debug.LogWarning($"{Globals.SaveFolderPath} does not exist");
+
+            if (createIfNotFound)
+            {
+                if (!Directory.Exists(Globals.SaveFolderPath))
+                {
+                    Debug.Log($"creating {fileName}");
+                    Directory.CreateDirectory(Globals.SaveFolderPath);
+                }
+            }
+
             Debug.LogWarning($"{fileName} does not exist");
 
             if (createIfNotFound)

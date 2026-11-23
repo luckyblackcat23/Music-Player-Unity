@@ -48,7 +48,7 @@ public class SongInfo
 
     public double Duration;
 
-    public DateTime CreationTime;
+    public string CreationTime;
 
     //song path is the only thing that actually matters
     public SongInfo(string songPath, Texture2D albumCover = null, string title = "Unknown", string romanisedTitle = "Unknown", string artist = "Unknown", string romanisedArtist = "Unknown", string album = "Unknown", string romanisedAlbum = "Unknown", uint year = 0, string genre = "Unknown genre", double duration = 0)
@@ -123,7 +123,7 @@ public class SongInfo
         {
             try
             {
-                CreationTime = File.GetCreationTime(SongPath);
+                CreationTime = File.GetCreationTime(SongPath).ToString();
 
                 ComplexMetaDataLoaded = true;
             }
@@ -162,7 +162,7 @@ public class SongInfo
 
                 if(!ComplexMetaDataLoaded || overwrite)
                 {
-                    CreationTime = File.GetCreationTime(SongPath);
+                    CreationTime = File.GetCreationTime(SongPath).ToString();
                 }
 
                 /* maybe re add later. too much of a headache to fix now

@@ -5,9 +5,6 @@ using UnityEngine.UIElements;
 
 public class PlaylistSelector
 {
-    VisualTreeAsset PlaylistSelectorTemplate;
-    VisualTreeAsset PlaylistItemTemplate;
-
     Sprite FolderIcon;
 
     TextField searchBarPlaylistSelector;
@@ -24,12 +21,16 @@ public class PlaylistSelector
     Playlist selection;
 
     //this is not correct
-    public PlaylistSelector(VisualElement root, VisualTreeAsset playlistSelectorTemplate, VisualTreeAsset playlistItemTemplate, Sprite FolderIcon)
+    public PlaylistSelector(VisualElement root, VisualTreeAsset playlistSelectorTemplate, VisualTreeAsset playlistItemTemplate, Sprite folderIcon)
     {
-        PlaylistSelectorTemplate.CloneTree(root);
-        menu = root.Q<VisualElement>("PlaylistSelector");
+        if (root == null) Debug.LogError("PlaylistSelector: root is null!");
+        if (playlistSelectorTemplate == null) Debug.LogError("PlaylistSelector: Selector template is null!");
+        if (playlistItemTemplate == null) Debug.LogError("PlaylistSelector: Item template is null!");
 
-        root.Add(menu);
+        FolderIcon = folderIcon;
+
+        playlistSelectorTemplate.CloneTree(root);
+        menu = root.Q<VisualElement>("PlaylistSelector");
 
         // Prevent clicking the menu from closing itself.
         menu.RegisterCallback<PointerDownEvent>(e =>
@@ -88,7 +89,7 @@ public class PlaylistSelector
 
         playlistSelectorList.itemsSource = playlistDirectory.Children;
 
-        playlistSelectorList.makeItem = PlaylistItemTemplate.Instantiate;
+        playlistSelectorList.makeItem = playlistItemTemplate.Instantiate;
 
         playlistSelectorList.bindItem = BindPlaylistListItem;
 
