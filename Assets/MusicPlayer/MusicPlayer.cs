@@ -361,7 +361,7 @@ public static class MusicPlayer
     /// </summary>
     public static void AddNext(SongInfo song)
     {
-        if(currentSongIndex <= 0)
+        if(musicQueue.Count <= 0)
             AddStart(song);
         else
             musicQueue.Insert(currentSongIndex + 1, song);
@@ -467,11 +467,19 @@ public static class MusicPlayer
         Play();
     }
 
-    public static void AddPlaylistNext(Playlist playlist)
+    public static void AddPlaylist(Playlist playlist)
     {
         foreach (SongInfo song in playlist.GetSongs())
         {
             musicQueue.Add(song);
+        }
+    }
+
+    public static void AddPlaylistNext(Playlist playlist)
+    {
+        for (int i = musicQueue.Count; i > 0; i--)
+        {
+            AddNext(musicQueue[i]);
         }
     }
 

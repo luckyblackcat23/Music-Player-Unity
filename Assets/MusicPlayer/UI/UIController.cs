@@ -4,7 +4,7 @@ using UnityEngine;
 using System;
 using MyBox;
 
-public class UIController : MonoBehaviour
+public class UIController : Singleton<UIController>
 {
     class ListItemData
     {
@@ -41,6 +41,10 @@ public class UIController : MonoBehaviour
     List<FileNode> searchTempSongsPlaylists = new();
 
     VisualElement popOutView;
+
+    VisualElement playlistInfo;
+    Label playlistTitle;
+    Image playlistIcon;
 
     ListView songQueue;
 
@@ -160,6 +164,10 @@ public class UIController : MonoBehaviour
         playlistSelector = new PlaylistSelector(root, PlaylistSelectorTemplate, PlaylistItemTemplate, FolderIcon);
 
         popOutView = root.Q<VisualElement>("PopOutView");
+
+        playlistInfo = root.Q<VisualElement>("PlaylistInfo");
+        playlistIcon = root.Q<Image>("PlaylistIcon");
+        playlistTitle = root.Q<Label>("PlaylistTitle");
 
         songQueue = root.Q<ListView>("SongQueue");
 
@@ -510,6 +518,8 @@ public class UIController : MonoBehaviour
     {
         FileNode node = ((List<FileNode>)playlistList.itemsSource)[index];
 
+        Clickable clickable;
+
         if (node.IsDirectory)
         {
             element.AddToClassList("Directory");
@@ -530,6 +540,8 @@ public class UIController : MonoBehaviour
 
             thumbnailPlayButton.userData = action;
             thumbnailPlayButton.clicked += action;
+
+            clickable = new Clickable(action);
         }
         else
         {
@@ -560,7 +572,14 @@ public class UIController : MonoBehaviour
 
             thumbnailPlayButton.userData = action;
             thumbnailPlayButton.clicked += action;
+
+            //change the displayed playlist later
+            clickable = new Clickable(action);
         }
+
+        //detect double click
+        clickable.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2 });
+        element.AddManipulator(clickable);
     }
 
     void BindSongListItem(VisualElement element, int index)
@@ -819,34 +838,50 @@ public class UIController : MonoBehaviour
         }
     }
 
+    bool playlistInfoDisplayed;
+
+    void TogglePlaylistInfo()
+    {
+        if (playlistInfoDisplayed)
+        {
+            playlistInfo.style.display = DisplayStyle.None;
+            playlistInfoDisplayed = false;
+        }
+        else
+        {
+            playlistInfo.style.display = DisplayStyle.Flex;
+            playlistInfoDisplayed = true;
+        }
+    }
+
     [ButtonMethod]
-    void RefreshSongQueue()
+    public void RefreshSongQueue()
     {
         songQueue.RefreshItems();
     }
 
     [ButtonMethod]
-    void RebuildSongQueue()
+    public void RebuildSongQueue()
     {
         if (songQueue != null)
             songQueue.Rebuild();
     }
 
     [ButtonMethod]
-    void RefreshSongList()
+    public void RefreshSongList()
     {
         songList.RefreshItems();
     }
 
     [ButtonMethod]
-    void RebuildSongList()
+    public void RebuildSongList()
     {
         if (songList != null)
             songList.Rebuild();
     }
 
     [ButtonMethod]
-    void RefreshPlaylistList()
+    public void RefreshPlaylistList()
     {
         playlistList.RefreshItems();
     }

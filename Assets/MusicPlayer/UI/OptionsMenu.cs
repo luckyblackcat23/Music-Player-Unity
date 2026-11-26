@@ -103,6 +103,8 @@ public class OptionsMenu : MonoBehaviour
         songInfoDisplayMode.RegisterValueChangedCallback((evt) =>
         {
             SIDisplayMode.Set((SongInfoDisplayMode)evt.newValue);
+            UIController.Instance.RebuildSongList();
+            UIController.Instance.RebuildSongQueue();
         });
 
         //hide on start

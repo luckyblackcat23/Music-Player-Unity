@@ -43,7 +43,7 @@
     position: absolute;
     display: none;
     width: 180px;
-    background-color: rgba(40, 40, 40, 0.13);
+    background-color: rgba(40, 40, 40, 0.973);
     border-top-width: 1px;
     border-bottom-width: 1px;
     border-left-width: 1px;
@@ -80,19 +80,19 @@
 }
 
 .unity-list-view__item {
-    background-color: red;
+    background-color: rgba(0, 0, 0, 0.118);
 }
 
 .unity-list-view__item:hover {
-    background-color: blue;
+    background-color: rgba(0, 0, 0, 0.235);
 }
 
 .unity-list-view__item:selected {
-    background-color: yellow;
+    background-color: rgba(0, 0, 0, 0.353);
 }
 
 .unity-list-view__item:selected:hover {
-    background-color: green;
+    background-color: rgba(0, 0, 0, 0.471);
 }
 
 .unity-base-slider__dragger {
