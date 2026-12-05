@@ -372,7 +372,7 @@ public class UIController : Singleton<UIController>
         {
             searchTempSongs.Clear();
 
-            QuerySearch(songs, searchTempSongs, x.newValue, new QueryChecks(true, true, false));
+            searchTempSongs = QuerySearch(songs, x.newValue, new QueryChecks(true, true, false));
 
             if (x.newValue == string.Empty)
                 songList.itemsSource = songs;
@@ -388,7 +388,7 @@ public class UIController : Singleton<UIController>
         {
             searchTempSongsQueue.Clear();
 
-            QuerySearch(queue.ToArray(), searchTempSongsQueue, x.newValue, new QueryChecks(true, true, false));
+            searchTempSongsQueue = QuerySearch(queue.ToArray(), x.newValue, new QueryChecks(true, true, false));
 
             if (string.IsNullOrEmpty(x.newValue))
                 songQueue.itemsSource = queue;
@@ -923,9 +923,9 @@ public class UIController : Singleton<UIController>
         OnAccentChange?.Invoke();
     }
 
-    public List<SongInfo> QuerySearch(SongInfo[] source, in List<SongInfo> result, string query, QueryChecks checks)
+    public List<SongInfo> QuerySearch(SongInfo[] source, string query, QueryChecks checks)
     {
-        result.Clear();
+        List<SongInfo> result = new();
 
         if (checks.Title)
         {
@@ -933,7 +933,7 @@ public class UIController : Singleton<UIController>
             {
                 if (song.Title != null)
                     if (song.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        searchTempSongsQueue.Add(song);
+                        result.Add(song);
             }
         }
 
@@ -943,7 +943,7 @@ public class UIController : Singleton<UIController>
             {
                 if (song.Artist != null)
                     if (song.Artist.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        searchTempSongsQueue.Add(song);
+                        result.Add(song);
             }
         }
 
@@ -953,7 +953,7 @@ public class UIController : Singleton<UIController>
             {
                 if (song.Album != null)
                     if (song.Album.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        searchTempSongsQueue.Add(song);
+                        result.Add(song);
             }
         }
 
