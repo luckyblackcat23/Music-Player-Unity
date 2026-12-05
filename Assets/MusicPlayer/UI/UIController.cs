@@ -388,13 +388,7 @@ public class UIController : Singleton<UIController>
         {
             searchTempSongsQueue.Clear();
 
-            foreach (SongInfo song in queue)
-            {
-                //search Title
-                if (song.Title != null)
-                    if (song.Title.Contains(x.newValue, System.StringComparison.OrdinalIgnoreCase))
-                        searchTempSongsQueue.Add(song);
-            }
+            QuerySearch(queue.ToArray(), searchTempSongsQueue, x.newValue, new QueryChecks(true, true, false));
 
             if (string.IsNullOrEmpty(x.newValue))
                 songQueue.itemsSource = queue;
