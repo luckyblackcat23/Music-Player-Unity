@@ -1,8 +1,10 @@
-using System.Collections.Generic;
-using UnityEngine.UIElements;
-using UnityEngine;
-using System;
 using MyBox;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 public class UIController : Singleton<UIController>
 {
@@ -370,13 +372,7 @@ public class UIController : Singleton<UIController>
         {
             searchTempSongs.Clear();
 
-            foreach (SongInfo song in songs)
-            {
-                //search Title
-                if (song.Title != null)
-                    if (song.Title.Contains(x.newValue, StringComparison.OrdinalIgnoreCase))
-                        searchTempSongs.Add(song);
-            }
+            QuerySearch(songs, searchTempSongs, x.newValue, new QueryChecks(true, true, false));
 
             if (x.newValue == string.Empty)
                 songList.itemsSource = songs;
@@ -578,7 +574,9 @@ public class UIController : Singleton<UIController>
         }
 
         //detect double click
-        clickable.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2 });
+        clickable.activators.Clear();
+        clickable.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2});
+
         element.AddManipulator(clickable);
     }
 
@@ -929,5 +927,67 @@ public class UIController : Singleton<UIController>
         }
 
         OnAccentChange?.Invoke();
+    }
+
+    public List<SongInfo> QuerySearch(SongInfo[] source, in List<SongInfo> result, string query, QueryChecks checks)
+    {
+        result.Clear();
+
+        if (checks.Title)
+        {
+            foreach (SongInfo song in source)
+            {
+                if (song.Title != null)
+                    if (song.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+                        searchTempSongsQueue.Add(song);
+            }
+        }
+
+        if (checks.Artist)
+        {
+            foreach (SongInfo song in source)
+            {
+                if (song.Artist != null)
+                    if (song.Artist.Contains(query, StringComparison.OrdinalIgnoreCase))
+                        searchTempSongsQueue.Add(song);
+            }
+        }
+
+        if (checks.Album)
+        {
+            foreach (SongInfo song in source)
+            {
+                if (song.Album != null)
+                    if (song.Album.Contains(query, StringComparison.OrdinalIgnoreCase))
+                        searchTempSongsQueue.Add(song);
+            }
+        }
+
+        return result;
+    }
+
+    /*
+    public IEnumerable QuerySearch(IEnumerable<T> source, Func<T, string> func, string query)
+    {
+        List<T> result = new List<T>();
+
+        string test = func.
+
+        return source.Where(item => func(item));
+    }
+    */
+}
+
+public struct QueryChecks
+{
+    public bool Title;
+    public bool Artist;
+    public bool Album;
+
+    public QueryChecks(bool title = true, bool artist = true, bool album = true)
+    {
+        Title = title;
+        Artist = artist;
+        Album = album;
     }
 }
