@@ -67,6 +67,8 @@ public class StartUp : MonoBehaviour
         while (background == null || icon == null)
             yield return null;
 
+        Globals.Maximize();
+
         // Wait for songs to finish caching, with a 10 second timeout.
         timeElapsed = 0f;
 

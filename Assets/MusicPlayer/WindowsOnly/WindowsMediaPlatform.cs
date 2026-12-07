@@ -53,7 +53,7 @@ public class WindowsMediaPlatform : IMediaPlatform
 
     private void Initialize()
     {
-        IntPtr hwnd = Globals.GetUnityWindow();
+        IntPtr hwnd = Globals.WindowHandle();
 
         Debug.Log($"WindowsMediaPlatform HWND: {hwnd}");
 

@@ -1,8 +1,6 @@
 using MyBox;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,6 +14,8 @@ public class UIController : Singleton<UIController>
 
     public bool playbackSliderDragged;
 
+    Playlist selectedPlaylist;
+    
     [Header("UI")]
     [SerializeField] PanelRenderer document;
 
@@ -68,6 +68,8 @@ public class UIController : Singleton<UIController>
     Label songArtist;
 
     AccentButton exitButton;
+    AccentButton restoreButton;
+    AccentButton minimizeButton;
 
     AccentButton popOutButton;
     AccentButton settingsButton;
@@ -189,6 +191,8 @@ public class UIController : Singleton<UIController>
         songArtist = root.Q<Label>("SongArtist");
 
         exitButton = root.Q<AccentButton>("ExitButton");
+        restoreButton = root.Q<AccentButton>("RestoreButton");
+        minimizeButton = root.Q<AccentButton>("MinimizeButton");
 
         popOutButton = root.Q<AccentButton>("PopOutButton");
         settingsButton = root.Q<AccentButton>("SettingsButton");
@@ -375,7 +379,12 @@ public class UIController : Singleton<UIController>
             searchTempSongs = QuerySearch(songs, x.newValue, new QueryChecks(true, true, false));
 
             if (x.newValue == string.Empty)
-                songList.itemsSource = songs;
+            {
+                if (playlistInfoDisplayed)
+                    songList.itemsSource = selectedPlaylist.GetSongs().ToArray();
+                else
+                    songList.itemsSource = songs;
+            }
             else
                 songList.itemsSource = searchTempSongs.ToArray();
 
@@ -421,6 +430,8 @@ public class UIController : Singleton<UIController>
         playbackAlbumArt.RegisterCallback<MouseUpEvent>(evt => AlbumArtFocusUI.ShowFocusMenu());
 
         exitButton.clicked += Application.Quit;
+        restoreButton.clicked += Globals.ToggleMaximize;
+        minimizeButton.clicked += Globals.Minimize;
 
         popOutButton.clicked += TogglePopOutView;
         settingsButton.clicked += OptionsMenu.ShowOptionsMenu;
@@ -508,7 +519,8 @@ public class UIController : Singleton<UIController>
     {
         FileNode node = ((List<FileNode>)playlistList.itemsSource)[index];
 
-        Clickable clickable;
+        Clickable singleClick;
+        Clickable doubleClick;
 
         if (node.IsDirectory)
         {
@@ -526,12 +538,14 @@ public class UIController : Singleton<UIController>
 
             thumbnailPlayButton.clicked -= thumbnailPlayButton.userData as Action;
 
-            Action action = () => ChangeDisplayedPlaylistDirectory(node);
+            Action actionSingle = () => {};
+            Action actionDouble = () => ChangeDisplayedPlaylistDirectory(node);
 
-            thumbnailPlayButton.userData = action;
-            thumbnailPlayButton.clicked += action;
+            thumbnailPlayButton.userData = actionDouble;
+            thumbnailPlayButton.clicked += actionDouble;
 
-            clickable = new Clickable(action);
+            singleClick = new Clickable(actionSingle);
+            doubleClick = new Clickable(actionDouble);
         }
         else
         {
@@ -558,25 +572,43 @@ public class UIController : Singleton<UIController>
 
             thumbnailPlayButton.clicked -= thumbnailPlayButton.userData as Action;
 
-            Action action = () => PlayPlaylist(playlist);
+            Action actionSingle = () => 
+            {
+                selectedPlaylist = playlist;
 
-            thumbnailPlayButton.userData = action;
-            thumbnailPlayButton.clicked += action;
+                playlistTitle.text = playlist.Name;
+                playlistIcon.style.backgroundImage = albumArt.style.backgroundImage;
 
-            //change the displayed playlist later
-            clickable = new Clickable(action);
+                songList.itemsSource = playlist.GetSongs().ToArray();
+
+                DisplayPlaylistInfo();
+
+                RefreshSongList();
+            };
+            Action actionDouble = () => PlayPlaylist(playlist);
+
+            thumbnailPlayButton.userData = actionDouble;
+            thumbnailPlayButton.clicked += actionDouble;
+
+            //fix double clicking later
+            doubleClick = new Clickable(actionDouble);
+            singleClick = new Clickable(actionSingle);
         }
 
-        //detect double click
-        clickable.activators.Clear();
-        clickable.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2});
+        singleClick.activators.Clear();
+        singleClick.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 1});
 
-        element.AddManipulator(clickable);
+        //detect double click
+        doubleClick.activators.Clear();
+        doubleClick.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2});
+
+        element.AddManipulator(singleClick);
+        element.AddManipulator(doubleClick);
     }
 
     void BindSongListItem(VisualElement element, int index)
     {
-        SongInfo song = ((SongInfo[])songList.itemsSource)[index];
+        SongInfo song = (SongInfo)songList.itemsSource[index];
 
         ListItemData data = element.userData as ListItemData;
 
@@ -836,14 +868,26 @@ public class UIController : Singleton<UIController>
     {
         if (playlistInfoDisplayed)
         {
-            playlistInfo.style.display = DisplayStyle.None;
+            HidePlaylistInfo();
             playlistInfoDisplayed = false;
         }
         else
         {
-            playlistInfo.style.display = DisplayStyle.Flex;
+            DisplayPlaylistInfo();
             playlistInfoDisplayed = true;
         }
+    }
+
+    void DisplayPlaylistInfo()
+    {
+        playlistInfo.style.display = DisplayStyle.Flex;
+        playlistInfoDisplayed = true;
+    }
+
+    void HidePlaylistInfo()
+    {
+        playlistInfo.style.display = DisplayStyle.None;
+        playlistInfoDisplayed = false;
     }
 
     [ButtonMethod]

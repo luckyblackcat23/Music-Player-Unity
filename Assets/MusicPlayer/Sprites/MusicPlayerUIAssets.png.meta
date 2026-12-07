@@ -93,6 +93,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -101,7 +114,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 35
+        y: 52
         width: 16
         height: 16
       alignment: 0
@@ -112,7 +125,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bce321d0e7df3984a930a50870013eeb
+      spriteID: 129cdfec36730c24a880b59da8f20335
       internalID: 1431608731
       vertices: []
       indices: 
@@ -123,7 +136,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 17
-        y: 35
+        y: 52
         width: 16
         height: 16
       alignment: 0
@@ -134,7 +147,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9a9a4fff300911d4ea2ad5d34b6c928a
+      spriteID: 57bb77987977ac6409aa84c5b473c7e9
       internalID: 1985624535
       vertices: []
       indices: 
@@ -145,7 +158,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 34
-        y: 35
+        y: 52
         width: 16
         height: 16
       alignment: 0
@@ -156,7 +169,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 101ae322568333647bfaa94267a5730f
+      spriteID: d0ffbaa001c3c9e47931f1f012c4a8e5
       internalID: 970811466
       vertices: []
       indices: 
@@ -167,6 +180,28 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 51
+        y: 52
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3802b8d050bcd74e9e3e56a1b8ae045
+      internalID: 935751669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MusicPlayerUIAssets_4
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 35
         width: 16
         height: 16
@@ -178,29 +213,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: df1e1f7230cdffa4290bd076c10f345b
-      internalID: 935751669
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: MusicPlayerUIAssets_4
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 18
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6eaf68eebd6ca844e99dcbab23a3eebc
+      spriteID: e4470da57e290154abae3175b27af9d4
       internalID: 935154823
       vertices: []
       indices: 
@@ -211,6 +224,72 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 17
+        y: 35
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a04c09c2e716e394393b4bb2718673ad
+      internalID: 170404430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MusicPlayerUIAssets_6
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 35
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42af286d9dc6c434eadfa0dcd950dee3
+      internalID: 120335479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MusicPlayerUIAssets_7
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 35
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4022cb13316418746a7a8e1666749002
+      internalID: -775752643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MusicPlayerUIAssets_8
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 18
         width: 16
         height: 16
@@ -222,14 +301,36 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 336474cceec38e842be345f7e7000ca6
-      internalID: 170404430
+      spriteID: 8e6a762fa0613134f9efbd4f03717aff
+      internalID: 897902550
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MusicPlayerUIAssets_6
+      name: MusicPlayerUIAssets_9
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 18
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82bc102b351be334d86969b580c2d901
+      internalID: 315903273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MusicPlayerUIAssets_10
       rect:
         serializedVersion: 2
         x: 34
@@ -244,14 +345,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 589a4bec65084aa4680aadeb58d6ebc2
-      internalID: 120335479
+      spriteID: 3259679acd3666b4f8c2e7c089676b4a
+      internalID: -366740783
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MusicPlayerUIAssets_7
+      name: MusicPlayerUIAssets_11
       rect:
         serializedVersion: 2
         x: 51
@@ -266,14 +367,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7be7130755d9bdc4f9f71761a0c7be62
-      internalID: -775752643
+      spriteID: 6c96f3e165ed7bd41b5f652bcddee0a0
+      internalID: 483678747
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MusicPlayerUIAssets_8
+      name: MusicPlayerUIAssets_12
       rect:
         serializedVersion: 2
         x: 0
@@ -288,14 +389,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6813d8f9c874c414a814f2f2b30cfc60
-      internalID: 897902550
+      spriteID: 34cc4fe647b60894b90a705c31b49562
+      internalID: -256780802
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MusicPlayerUIAssets_9
+      name: MusicPlayerUIAssets_13
       rect:
         serializedVersion: 2
         x: 17
@@ -310,14 +411,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e6ad673fa2a005a438dda138efd10710
-      internalID: 315903273
+      spriteID: b20f1aa0d1e95fb4ab2cc566cae51c2e
+      internalID: -1947519622
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: MusicPlayerUIAssets_10
+      name: MusicPlayerUIAssets_14
       rect:
         serializedVersion: 2
         x: 34
@@ -332,30 +433,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 675a07bf2db01594ba90a396e0c9dc1e
-      internalID: -366740783
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: MusicPlayerUIAssets_11
-      rect:
-        serializedVersion: 2
-        x: 51
-        y: 1
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f2cea6db4be817f48b4e2c13ca6ecca1
-      internalID: 483678747
+      spriteID: 5e5d719a612a7624f8d0a23564926cbf
+      internalID: 1557380274
       vertices: []
       indices: 
       edges: []
@@ -382,6 +461,9 @@ TextureImporter:
       MusicPlayerUIAssets_1: 1985624535
       MusicPlayerUIAssets_10: -366740783
       MusicPlayerUIAssets_11: 483678747
+      MusicPlayerUIAssets_12: -256780802
+      MusicPlayerUIAssets_13: -1947519622
+      MusicPlayerUIAssets_14: 1557380274
       MusicPlayerUIAssets_2: 970811466
       MusicPlayerUIAssets_3: 935751669
       MusicPlayerUIAssets_4: 935154823

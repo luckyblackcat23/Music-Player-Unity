@@ -22,10 +22,9 @@ public static class Globals
         Process.Start(SaveFolderPath);
     }
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetActiveWindow();
+    //lot of this stuff only works on windows. fix that later.
 
-    public static IntPtr GetUnityWindow()
+    public static IntPtr WindowHandle()
     {
 #if UNITY_EDITOR
         UnityEngine.Debug.LogWarning("Active window is the editor window");
@@ -33,4 +32,39 @@ public static class Globals
 
         return Process.GetCurrentProcess().MainWindowHandle;
     }
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    const int SW_MINIMIZE = 6;
+    const int SW_MAXIMIZE = 3;
+    const int SW_RESTORE = 9;
+
+    public static void Minimize()
+    {
+        ShowWindow(WindowHandle(), SW_MINIMIZE);
+    }
+
+    public static void Maximize()
+    {
+        ShowWindow(WindowHandle(), SW_MAXIMIZE);
+    }
+
+    public static void Restore()
+    {
+        ShowWindow(WindowHandle(), SW_RESTORE);
+    }
+
+    [DllImport("user32.dll")]
+    static extern bool IsZoomed(IntPtr hWnd);
+
+    public static void ToggleMaximize()
+    {
+        if (IsZoomed(WindowHandle()))
+            Restore();
+        else
+            Maximize();
+    }
+#endif
 }

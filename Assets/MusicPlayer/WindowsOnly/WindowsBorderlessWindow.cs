@@ -26,7 +26,7 @@ public static class WindowsBorderlessWindow
     public static void RemoveBorder()
     {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        IntPtr hwnd = Globals.GetUnityWindow();
+        IntPtr hwnd = Globals.WindowHandle();
 
         if (hwnd == IntPtr.Zero)
         {
