@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 
 public class Playlist
 {
@@ -9,6 +10,40 @@ public class Playlist
     /// Name of the playlist.
     /// </summary>
     public string Name { get; private set; }
+
+    /// <summary>
+    /// Cover of the playlist.
+    /// </summary>
+    public string CoverPath { get; private set; }
+
+    /// <summary>
+    /// Method returns the Texture found at <see cref="CoverPath"/>
+    /// </summary>
+    public Texture2D Cover()
+    {
+        if (CoverPath == null)
+        {
+            if (Globals.debug)
+                Debug.LogWarning("CoverPath Null");
+
+            return null;
+        }
+
+        if (!File.Exists(CoverPath))
+        {
+            if (Globals.debug)
+                Debug.LogWarning($"Image not found: {CoverPath}");
+
+            return null;
+        }
+
+        byte[] imageBytes = File.ReadAllBytes(CoverPath);
+
+        Texture2D texture = new Texture2D(2, 2);
+        texture.LoadImage(imageBytes);
+
+        return texture;
+    }
 
     /// <summary>
     /// Full path to the playlist file.
@@ -25,7 +60,7 @@ public class Playlist
     /// M3U directives/comments that were present in the file.
     /// These are preserved when saving.
     /// </summary>
-    private readonly List<string> directives = new();
+    public readonly List<string> directives = new();
 
     /// <summary>
     /// Creates a playlist from an existing file.
@@ -36,6 +71,23 @@ public class Playlist
         Name = System.IO.Path.GetFileNameWithoutExtension(path);
 
         Load();
+
+        bool hasCoverDirective = false;
+        string directive = null;
+
+        foreach (string _directive in directives)
+        {
+            if (_directive.StartsWith("#COVER "))
+            {
+                hasCoverDirective = true;
+                directive = _directive;
+            }
+        }
+
+        if (!hasCoverDirective)
+            AddDirective("COVER ");
+        else
+            CoverPath = directive.Remove(0, 7);
     }
 
     /// <summary>
@@ -45,6 +97,8 @@ public class Playlist
     {
         Name = name;
         Path = System.IO.Path.Combine(directory, name + ".m3u");
+
+        AddDirective("COVER ", false);
 
         if (save)
             Save();
@@ -319,8 +373,12 @@ public class Playlist
         if (save)
             Save();
     }
-}
 
+    public void AddCover(string path)
+    {
+
+    }
+}
 
 public static class PlaylistManager
 {
@@ -331,8 +389,7 @@ public static class PlaylistManager
     /// </summary>
     public static Playlist GetPlaylist(string path)
     {
-        Playlist playlist = playlists.FirstOrDefault(
-            p => string.Equals(p.Path, path, StringComparison.OrdinalIgnoreCase));
+        Playlist playlist = playlists.FirstOrDefault(p => string.Equals(p.Path, path, StringComparison.OrdinalIgnoreCase));
 
         if (playlist != null)
             return playlist;

@@ -47,6 +47,7 @@ public class UIController : Singleton<UIController>
     VisualElement playlistInfo;
     Label playlistTitle;
     Image playlistIcon;
+    AccentButton playlistInfoExitButton;
 
     ListView songQueue;
 
@@ -85,7 +86,9 @@ public class UIController : Singleton<UIController>
     Slider playbackSlider;
     Label playbackTime;
 
-    [Header("Sprites")]
+    [Header("Visuals")]
+    public Texture2D DefaultImage;
+
     public Sprite PopOutViewOutIcon;
     public Sprite PopOutViewInIcon;
 
@@ -172,6 +175,7 @@ public class UIController : Singleton<UIController>
         playlistInfo = root.Q<VisualElement>("PlaylistInfo");
         playlistIcon = root.Q<Image>("PlaylistIcon");
         playlistTitle = root.Q<Label>("PlaylistTitle");
+        playlistInfoExitButton = root.Q<AccentButton>("PlaylistInfoExitButton");
 
         songQueue = root.Q<ListView>("SongQueue");
 
@@ -246,6 +250,8 @@ public class UIController : Singleton<UIController>
 
             RefreshSongQueue();
         });
+
+        playlistInfoExitButton.clicked += HidePlaylistInfo;
 
         #region queue
         if (songQueue == null)
@@ -555,16 +561,12 @@ public class UIController : Singleton<UIController>
 
             VisualElement albumArt = element.Q<VisualElement>("albumArt");
 
-            if (playlist.TryGetFirstSong(out SongInfo song))
-            {
-                if (!song.MetaDataLoaded)
-                {
-                    song.GetSongInfo();
-                    song.OnMetaDataLoaded += () => playlistList.RefreshItem(index);
-                }
+            Texture2D image = playlist.Cover();
 
-                albumArt.style.backgroundImage = song.AlbumCover;
-            }
+            if (image == null)
+                image = DefaultImage;
+
+            albumArt.style.backgroundImage = image;
 
             element.userData = playlist;
 
@@ -888,6 +890,8 @@ public class UIController : Singleton<UIController>
     {
         playlistInfo.style.display = DisplayStyle.None;
         playlistInfoDisplayed = false;
+        songList.itemsSource = songs;
+        RefreshSongList();
     }
 
     [ButtonMethod]

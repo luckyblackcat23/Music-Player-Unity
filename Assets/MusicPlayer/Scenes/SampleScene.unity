@@ -643,6 +643,7 @@ MonoBehaviour:
   songItemTemplateFlat: {fileID: 9197481963319205126, guid: e3597666a27c3ff48b8e83a7423fb873, type: 3}
   PlaylistItemTemplate: {fileID: 9197481963319205126, guid: 37951097c4edb5b4a8c1011633abe5f1, type: 3}
   PlaylistSelectorTemplate: {fileID: 9197481963319205126, guid: 4abbfa7526fc70640914836d5f452b1c, type: 3}
+  DefaultImage: {fileID: 2800000, guid: 543b5d9d9baf7504ebeea8e602471298, type: 3}
   PopOutViewOutIcon: {fileID: 897902550, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
   PopOutViewInIcon: {fileID: 935154823, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
   ShuffleIcon: {fileID: 970811466, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
