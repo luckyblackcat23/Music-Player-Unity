@@ -58,6 +58,8 @@ public class UIController : Singleton<UIController>
 
     AccentButton shuffleAllButton;
 
+    AccentButton clearQueueButton;
+
     TextField searchBar;
     TextField searchBarQueue;
     TextField searchBarPlaylists;
@@ -182,6 +184,8 @@ public class UIController : Singleton<UIController>
         songList = root.Q<ListView>("SongList");
 
         shuffleAllButton = root.Q<AccentButton>("ShuffleAll");
+
+        clearQueueButton = root.Q<AccentButton>("ClearQueue");
 
         searchBarQueue = root.Q<TextField>("SearchBarQueue");
         searchBarPlaylists = root.Q<TextField>("SearchBarPlaylists");
@@ -397,6 +401,8 @@ public class UIController : Singleton<UIController>
         });
 
         shuffleAllButton.clicked += ShuffleAll;
+
+        clearQueueButton.clicked += ClearQueue;
 
         searchBarQueue.RegisterCallback<ChangeEvent<string>>((x) =>
         {
@@ -853,6 +859,14 @@ public class UIController : Singleton<UIController>
         queue = MusicPlayer.musicQueue;
         songQueue.itemsSource = queue;
         songQueue.Rebuild();
+    }
+
+    void ClearQueue()
+    {
+        //maybe add confirmation window here once we implement that
+        MusicPlayer.ClearQueue();
+
+        RefreshSongQueue();
     }
 
     void ChangeDisplayedPlaylistDirectory(FileNode directory)

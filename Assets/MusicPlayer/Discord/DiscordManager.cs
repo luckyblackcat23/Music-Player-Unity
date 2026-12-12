@@ -52,33 +52,46 @@ public class DiscordManager : MonoBehaviour
         client?.Dispose();
     }
 
-
     public static void SetSimpleDetails()
     {
         SongInfo song = MusicPlayer.CurrentSong();
 
         if (song == null)
-            return;
-
-        activity.SetType(ActivityTypes.Listening);
-        activity.SetName(song.Title);
-        activity.SetDetails(song.Title);
-        activity.SetState(song.Artist);
-
-        Debug.Log(ulong.Parse(DateTime.UtcNow.ToUnixTime()));
-
-        ActivityTimestamps timestamps = new ActivityTimestamps();
-        timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
-        timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
-        activity.SetTimestamps(timestamps);
-
-        client.UpdateRichPresence(activity, (ClientResult result) =>
         {
-            if (result.Successful())
-                Debug.Log("Rich presence updated!");
-            else
-                Debug.LogError("Failed to update rich presence");
-        });
+            activity.SetType(ActivityTypes.Listening);
+            activity.SetName(song.Title);
+            activity.SetDetails(song.Title);
+            activity.SetState(song.Artist);
+
+            client.UpdateRichPresence(activity, (ClientResult result) =>
+            {
+                if (result.Successful())
+                    Debug.Log("Rich presence updated!");
+                else
+                    Debug.LogError("Failed to update rich presence");
+            });
+        }
+        else
+        {
+            activity.SetType(ActivityTypes.Listening);
+            activity.SetName(song.Title);
+            activity.SetDetails(song.Title);
+            activity.SetState(song.Artist);
+
+
+            ActivityTimestamps timestamps = new ActivityTimestamps();
+            timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
+            timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
+            activity.SetTimestamps(timestamps);
+
+            client.UpdateRichPresence(activity, (ClientResult result) =>
+            {
+                if (result.Successful())
+                    Debug.Log("Rich presence updated!");
+                else
+                    Debug.LogError("Failed to update rich presence");
+            });
+        }
     }
 
     private static int presenceRequestId;

@@ -405,7 +405,7 @@ public static class MusicPlayer
     }
 
     /// <summary>
-    /// Restarts the queue.
+    /// Restarts the queue. Does not clear queue
     /// </summary>
     public static void RestartQueue(bool shuffle_ = false)
     {
@@ -425,6 +425,13 @@ public static class MusicPlayer
             //set the musicQueue to the temporary shuffled queue
             musicQueue = temp.ToList();
         }
+    }
+
+    public static void ClearQueue()
+    {
+        musicQueue.Clear();
+        currentSongIndex = 0;
+        Stop();
     }
 
     public static void PlayAll(bool shuffle_ = false)
