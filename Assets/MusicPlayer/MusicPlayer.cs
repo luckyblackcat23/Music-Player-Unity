@@ -68,6 +68,7 @@ public static class MusicPlayer
     public static UnityEvent OnPlay;
     public static UnityEvent OnPause;
     public static UnityEvent OnSongShuffle;
+    public static UnityEvent OnSongTimeSet;
 
     public static bool useExternalSongs;
 
@@ -98,6 +99,7 @@ public static class MusicPlayer
         OnPlay ??= new UnityEvent();
         OnPause ??= new UnityEvent();
         OnSongShuffle ??= new UnityEvent();
+        OnSongTimeSet ??= new UnityEvent();
 
         OnSongChange.AddListener(() =>
         {
@@ -129,6 +131,12 @@ public static class MusicPlayer
         FreeCurrentStream();
         runtimeInitialized = false;
         runner = null;
+
+        OnSongChange.RemoveAllListeners();
+        OnSongEnd.RemoveAllListeners();
+        OnPlay.RemoveAllListeners();
+        OnPause.RemoveAllListeners();
+        OnSongShuffle.RemoveAllListeners();
     }
 
     static bool songEnding = true;

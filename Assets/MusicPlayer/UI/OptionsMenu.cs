@@ -30,6 +30,9 @@ public class OptionsMenu : MonoBehaviour
     //song info display mode
     EnumField songInfoDisplayMode;
 
+    Toggle discordRichPresence;
+    Button connectDiscord;
+
     public static SaveEnum<SongInfoDisplayMode> SIDisplayMode = new SaveEnum<SongInfoDisplayMode>("SongInfoDisplayMode", defaultValue: SongInfoDisplayMode.ArtDisplay);
 
     int uiVersion = 0;
@@ -70,6 +73,9 @@ public class OptionsMenu : MonoBehaviour
 
         songInfoDisplayMode = Root.Q<EnumField>("SongInfoDisplayMode");
 
+        discordRichPresence = Root.Q<Toggle>("DiscordRichPresence");
+        connectDiscord = Root.Q<Button>("ConnectDiscord");
+
         exitButton.clicked += ExitOptionsMenu;
 
         themeRed.value = UIController.accent.Get().r;
@@ -106,6 +112,12 @@ public class OptionsMenu : MonoBehaviour
             UIController.Instance.RebuildSongList();
             UIController.Instance.RebuildSongQueue();
         });
+
+        discordRichPresence.value = DiscordManager.EnableRichPresence;
+
+        discordRichPresence.RegisterValueChangedCallback((evt) => DiscordManager.EnableRichPresence.Set(evt.newValue));
+
+        connectDiscord.clicked += () => DiscordManager.StartOAuthFlow();
 
         //hide on start
         Root.style.display = DisplayStyle.None;

@@ -1,0 +1,228 @@
+using UnityEngine;
+using Discord.Sdk;
+using System;
+using System.Threading.Tasks;
+using Tools;
+
+public class DiscordManager : MonoBehaviour
+{
+    private static ulong clientId = 1580666034292265022; // Set this in the Unity Inspector from the dev portal
+
+    private static Client client;
+    private static Activity activity;
+    private static string codeVerifier;
+
+    private static SaveString discordToken = new SaveString("Discord Token");
+    public static SaveBool EnableRichPresence = new SaveBool("Discord Rich Presence", defaultValue: false);
+
+    public static bool Connected;
+
+    private static ArtworkUploader artworkUploader;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    public static void Initialize()
+    {
+        client = new Client();
+
+        // Modifying LoggingSeverity will show you more or less logging information
+        client.AddLogCallback(OnLog, LoggingSeverity.Error);
+        client.SetStatusChangedCallback(OnStatusChanged);
+
+        Debug.Log("Ready to login");
+
+        if (!string.IsNullOrEmpty(discordToken))
+        {
+            client.UpdateToken(AuthorizationTokenType.Bearer, discordToken, (args) => 
+            { 
+                Connected = true;
+                client.Connect(); 
+            });
+        }
+
+        artworkUploader = new ArtworkUploader("https://music-player-artwork.gamingcheetah95.workers.dev", "3899418");
+
+        MusicPlayer.OnSongChange.AddListener(() => Task.Run(HandleRichPresence));
+        //MusicPlayer.OnPause
+        MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
+        MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
+    }
+
+    private void OnDisable()
+    {
+        client?.ClearRichPresence();
+        client?.Dispose();
+    }
+
+    public static void SetSimpleDetails()
+    {
+        SongInfo song = MusicPlayer.CurrentSong();
+
+        if (song == null)
+            return;
+
+        activity.SetType(ActivityTypes.Listening);
+        activity.SetName(song.Title);
+        activity.SetDetails(song.Title);
+        activity.SetState(song.Artist);
+
+        Debug.Log(ulong.Parse(DateTime.UtcNow.ToUnixTime()));
+
+        ActivityTimestamps timestamps = new ActivityTimestamps();
+        timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
+        timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
+        activity.SetTimestamps(timestamps);
+
+        client.UpdateRichPresence(activity, (ClientResult result) =>
+        {
+            if (result.Successful())
+                Debug.Log("Rich presence updated!");
+            else
+                Debug.LogError("Failed to update rich presence");
+        });
+    }
+
+    public static async Awaitable HandleRichPresence()
+    {
+        if (EnableRichPresence.Get() == false)
+        {
+            client.ClearRichPresence();
+            return;
+        }
+
+        SongInfo song = MusicPlayer.CurrentSong();
+
+        if (song == null)
+            return;
+
+        string artworkUrl = await artworkUploader.UploadArtwork(song.GetAlbumArtworkBytes(), song.CoverMimeType);
+
+        // Make sure the song hasn't changed during the upload
+        if (MusicPlayer.CurrentSong() != song)
+            return;
+
+        activity = new Activity();
+
+        activity.SetType(ActivityTypes.Listening);
+        activity.SetName(song.Title);
+        activity.SetDetails(song.Title);
+        activity.SetState(song.Artist);
+
+        Debug.Log(ulong.Parse(DateTime.UtcNow.ToUnixTime()));
+
+        ActivityTimestamps timestamps = new ActivityTimestamps();
+        timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
+        timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
+        activity.SetTimestamps(timestamps);
+
+        if (!string.IsNullOrEmpty(artworkUrl))
+        {
+            ActivityAssets assets = new ActivityAssets();
+            assets.SetLargeImage(artworkUrl);
+            assets.SetLargeText(song.Album);
+
+            activity.SetAssets(assets);
+        }
+
+        client.UpdateRichPresence(activity, (ClientResult result) =>
+        {
+            if (result.Successful())
+                Debug.Log("Rich presence updated!");
+            else
+                Debug.LogError("Failed to update rich presence");
+        });
+    }
+
+    private static void OnLog(string message, LoggingSeverity severity)
+    {
+        Debug.Log($"Log: {severity} - {message}");
+    }
+
+    private static void OnStatusChanged(Client.Status status, Client.Error error, int errorCode)
+    {
+        Debug.Log($"Status changed: {status}");
+        Debug.Log(status.ToString());
+        if (error != Client.Error.None)
+        {
+            Debug.LogError($"Error: {error}, code: {errorCode}");
+        }
+
+        if (status == Client.Status.Ready)
+        {
+            ClientReady();
+        }
+    }
+
+    private static void ClientReady()
+    {
+        activity = new Activity();
+
+        if(EnableRichPresence.Get() == true)
+        {
+            activity.SetType(ActivityTypes.Listening);
+
+            activity.SetDetails("testing music player");
+            activity.SetState("nothing playing just yet");
+
+            client.UpdateRichPresence(activity, (ClientResult result) =>
+            {
+                if (result.Successful())
+                {
+                    Debug.Log("Rich presence updated!");
+                }
+                else
+                {
+                    Debug.LogError("Failed to update rich presence");
+                }
+            });
+        }
+    }
+
+    public static void StartOAuthFlow()
+    {
+        var authorizationVerifier = client.CreateAuthorizationCodeVerifier();
+        codeVerifier = authorizationVerifier.Verifier();
+
+        var args = new AuthorizationArgs();
+        args.SetClientId(clientId);
+        args.SetScopes(Client.GetDefaultPresenceScopes());
+        args.SetCodeChallenge(authorizationVerifier.Challenge());
+        client.Authorize(args, OnAuthorizeResult);
+    }
+
+    private static void OnAuthorizeResult(ClientResult result, string code, string redirectUri)
+    {
+        Debug.Log($"Authorization result: [{result.Error()}] [{code}] [{redirectUri}]");
+        if (!result.Successful())
+        {
+            return;
+        }
+        GetTokenFromCode(code, redirectUri);
+    }
+
+    private static void GetTokenFromCode(string code, string redirectUri)
+    {
+        client.GetToken(clientId,
+                        code,
+                        codeVerifier,
+                        redirectUri,
+                        (result, token, refreshToken, tokenType, expiresIn, scope) => {
+                            if (token != "")
+                            {
+                                discordToken.Set(token);
+                                OnReceivedToken(token);
+                            }
+                            else
+                            {
+                                OnRetrieveTokenFailed();
+                            }
+                        });
+    }
+
+    private static void OnReceivedToken(string token)
+    {
+        Debug.Log("Token received: " + token);
+        client.UpdateToken(AuthorizationTokenType.Bearer, token, (ClientResult result) => { client.Connect(); });
+    }
+
+    private static void OnRetrieveTokenFailed() { Debug.Log("Failed to retrieve token"); }
+}

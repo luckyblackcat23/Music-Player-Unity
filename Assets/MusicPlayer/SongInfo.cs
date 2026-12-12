@@ -33,10 +33,12 @@ public class SongInfo
         }
     }
 
+    public string CoverMimeType;
+
     public string Title;
     public string RomanisedTitle;
 
-    public string Artist;
+    public string Artist; // change to an array later?
     public string RomanisedArtist;
 
     public string Album;
@@ -184,6 +186,8 @@ public class SongInfo
                         // Read bytes
                         byte[] data = tfile.Tag.Pictures[0].Data.Data;
 
+                        CoverMimeType = tfile.Tag.Pictures[0].MimeType;
+
                         // Create an empty texture (size doesn't matter; LoadImage replaces it)
                         Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
 
@@ -220,5 +224,16 @@ public class SongInfo
 
             MetaDataLoaded = false;
         }
+    }
+
+    public byte[] GetAlbumArtworkBytes()
+    {
+        using (var tfile = TagLib.File.Create(SongPath))
+        {
+            if (tfile.Tag.Pictures.Length > 0)
+                return tfile.Tag.Pictures[0].Data.Data;
+        }
+
+        return null;
     }
 }

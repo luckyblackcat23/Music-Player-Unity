@@ -1,7 +1,10 @@
+using SFB;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class Playlist
@@ -374,10 +377,34 @@ public class Playlist
             Save();
     }
 
-    public void AddCover(string path)
+    public void SelectCoverDialogue(Action onComplete = null)
     {
+        // Open file with filter
+        var extensions = new[]
+        {
+            new ExtensionFilter("Image Files", "png", "jpg", "jpeg" ),
+            //new ExtensionFilter("Sound Files", "mp3", "wav" ),
+            //new ExtensionFilter("All Files", "*" ),
+        };
 
+        Task.Run(() =>
+        {
+            // Open file async
+            string[] path = StandaloneFileBrowser.OpenFilePanel("Open File", "", extensions, false);
+
+            if (path.Length > 0)
+                CoverPath = path[0];
+
+            string coverDir = directives.Find(dir => dir == "#COVER ");
+            coverDir += CoverPath;
+
+            Save();
+
+            if (onComplete != null)
+                onComplete();
+        });
     }
+
 }
 
 public static class PlaylistManager

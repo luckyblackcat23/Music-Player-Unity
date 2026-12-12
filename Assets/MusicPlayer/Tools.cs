@@ -75,6 +75,20 @@ namespace Tools
             stream.Seek(0, SeekOrigin.Begin);
             return (T)formatter.Deserialize(stream);
         }
+
+        // Convert datetime to UNIX time
+        public static string ToUnixTime(this DateTime dateTime)
+        {
+            DateTimeOffset dto = new DateTimeOffset(dateTime.ToUniversalTime());
+            return dto.ToUnixTimeSeconds().ToString();
+        }
+
+        // Convert datetime to UNIX time including miliseconds
+        public static string ToUnixTimeMilliSeconds(this DateTime dateTime)
+        {
+            DateTimeOffset dto = new DateTimeOffset(dateTime.ToUniversalTime());
+            return dto.ToUnixTimeMilliseconds().ToString();
+        }
     }
 
     static class UITools

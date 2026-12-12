@@ -207,6 +207,7 @@ public class SaveFile
             using StreamReader sr = new StreamReader(SavedPath);
 
             values.Clear();
+            cachedText.Clear();
 
             string line;
 
@@ -380,7 +381,6 @@ public abstract class SaveVariable
 
         if(saveFile == null)
         {
-            //Debug.LogError(new ArgumentNullException(nameof(saveFile)));
             SaveFile = SaveManager.MainSave();
         }
         else
@@ -409,7 +409,6 @@ public class SaveFloat : SaveVariable
     }
 
     public float Get() => SaveFile.GetFloat(SavedName);
-    
 
     public void Set(float value) => SaveFile.SetFloat(SavedName, value);
 

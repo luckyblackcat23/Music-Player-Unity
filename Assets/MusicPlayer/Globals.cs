@@ -10,7 +10,7 @@ public static class Globals
     //public static String FILE_NAME = "Output.txt"; // Modifiable
     //public static readonly String CODE_PREFIX = "US-"; // Unmodifiable
 
-    public static readonly bool debug = true;
+    public static readonly bool debug = false;
 
     public const string SaveFolderName = "MusicPlayer";
     public static readonly string SaveFolderPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SaveFolderName);

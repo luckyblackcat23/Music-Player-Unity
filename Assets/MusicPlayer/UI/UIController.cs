@@ -120,9 +120,6 @@ public class UIController : Singleton<UIController>
         playbackSlider.UnregisterCallback<MouseCaptureEvent>(OnPlaybackDrag);
         playbackSlider.UnregisterCallback<MouseCaptureOutEvent>(OnPlaybackRelease);
 
-        MusicPlayer.OnSongShuffle.RemoveListener(RefreshSongQueue);
-        MusicPlayer.OnSongChange.RemoveListener(RefreshSongQueue);
-
         GetComponent<PanelRenderer>().UnregisterUIReloadCallback(Initialize);
     }
 
@@ -282,6 +279,7 @@ public class UIController : Singleton<UIController>
         };
 
         songQueue.bindItem = BindQueueItem;
+        songQueue.unbindItem = UnbindListItem;
 
         songQueue.selectionType = SelectionType.Single;
 
@@ -334,6 +332,7 @@ public class UIController : Singleton<UIController>
         };
 
         playlistList.bindItem = BindPlaylistListItem;
+        playlistList.unbindItem = UnbindPlaylistListItem;
 
         playlistList.selectionType = SelectionType.Single;
 
@@ -369,7 +368,7 @@ public class UIController : Singleton<UIController>
         };
 
         songList.bindItem = BindSongListItem;
-        songList.unbindItem = UnbindSongListItem;
+        songList.unbindItem = UnbindListItem;
 
         songList.selectionType = SelectionType.Single;
 
@@ -525,6 +524,8 @@ public class UIController : Singleton<UIController>
     {
         FileNode node = ((List<FileNode>)playlistList.itemsSource)[index];
 
+        PlaylistUserData data = new PlaylistUserData();
+
         Clickable singleClick;
         Clickable doubleClick;
 
@@ -538,7 +539,8 @@ public class UIController : Singleton<UIController>
 
             albumArt.style.backgroundImage = new StyleBackground(FolderIcon);
 
-            element.userData = node;
+            data.type = node;
+            element.userData = data;
 
             Button thumbnailPlayButton = element.Q<Button>("thumbnailPlayButton");
 
@@ -555,6 +557,8 @@ public class UIController : Singleton<UIController>
         }
         else
         {
+            element.RemoveFromClassList("Directory");
+
             Playlist playlist = PlaylistManager.GetPlaylist(node.Path);
 
             element.Q<Label>("title").text = playlist.Name;
@@ -567,8 +571,10 @@ public class UIController : Singleton<UIController>
                 image = DefaultImage;
 
             albumArt.style.backgroundImage = image;
+            
+            data.type = playlist;
 
-            element.userData = playlist;
+            element.userData = data;
 
             Button thumbnailPlayButton = element.Q<Button>("thumbnailPlayButton");
 
@@ -599,13 +605,30 @@ public class UIController : Singleton<UIController>
 
         singleClick.activators.Clear();
         singleClick.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 1});
+        data.singleClick = singleClick;
 
         //detect double click
         doubleClick.activators.Clear();
         doubleClick.activators.Add(new ManipulatorActivationFilter { button = MouseButton.LeftMouse, clickCount = 2});
+        data.doubleClick = doubleClick;
 
         element.AddManipulator(singleClick);
         element.AddManipulator(doubleClick);
+    }
+
+    void UnbindPlaylistListItem(VisualElement element, int index)
+    {
+        element.RemoveManipulator((element.userData as PlaylistUserData).singleClick);
+        element.RemoveManipulator((element.userData as PlaylistUserData).doubleClick);
+    }
+
+
+    class PlaylistUserData
+    {
+        public object type;
+
+        public Clickable singleClick;
+        public Clickable doubleClick;
     }
 
     void BindSongListItem(VisualElement element, int index)
@@ -647,7 +670,7 @@ public class UIController : Singleton<UIController>
         thumbnailPlayButton.clicked += action;
     }
 
-    void UnbindSongListItem(VisualElement element, int index)
+    void UnbindListItem(VisualElement element, int index)
     {
         ListItemData data = element.userData as ListItemData;
 
@@ -738,9 +761,9 @@ public class UIController : Singleton<UIController>
         if (evt.button != 1)
             return;
 
-        var userData = ((VisualElement)evt.currentTarget).userData;
+        PlaylistUserData userData = ((VisualElement)evt.currentTarget).userData as PlaylistUserData;
 
-        switch (userData)
+        switch (userData.type)
         {
             case Playlist playlist:
 
@@ -760,6 +783,8 @@ public class UIController : Singleton<UIController>
 
                     playlist.AddSongs(playlist.GetSongs());
                 });
+
+                contextMenu.AddItem("Add Cover", () => playlist.SelectCoverDialogue(RefreshPlaylistList));
 
                 break;
 
@@ -783,6 +808,7 @@ public class UIController : Singleton<UIController>
     void OnPlaybackRelease(MouseCaptureOutEvent e)
     {
         MusicPlayer.SetSongTime(playbackSlider.value);
+        MusicPlayer.OnSongTimeSet.Invoke();
         playbackSliderDragged = false;
     }
 

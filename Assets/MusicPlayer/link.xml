@@ -1,6 +1,13 @@
 <linker>
-  <assembly fullname="TagLibSharp"/>
-  <assembly fullname="ManagedBass"/>
-  <assembly fullname="MusicPlayerWindowsMedia"/>
-  <assembly fullname="CustomWindowsTitleBar"/>
+  <assembly fullname="TagLibSharp" ignoreIfMissing="1"/>
+  <assembly fullname="ManagedBass" ignoreIfMissing="1"/>
+
+  <assembly fullname="Ookii.Dialogs" ignoreIfMissing="1"/>
+  <assembly fullname="StandaloneFileBrowser" ignoreIfMissing="1"/>
+  <assembly fullname="System.Windows.Forms" ignoreIfMissing="1"/>
+
+  <assembly fullname="libStandaloneFileBrowser" ignoreIfMissing="1"/>
+
+  <assembly fullname="mscorlib" ignoreIfMissing="1"/>
+  <assembly fullname="netstandard" ignoreIfMissing="1"/>
 </linker>
