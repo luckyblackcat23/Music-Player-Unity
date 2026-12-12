@@ -34,7 +34,6 @@ public class DiscordManager : MonoBehaviour
         {
             client.UpdateToken(AuthorizationTokenType.Bearer, discordToken, (args) => 
             { 
-                Connected = true;
                 client.Connect(); 
             });
         }
@@ -52,6 +51,7 @@ public class DiscordManager : MonoBehaviour
         client?.ClearRichPresence();
         client?.Dispose();
     }
+
 
     public static void SetSimpleDetails()
     {
@@ -81,8 +81,12 @@ public class DiscordManager : MonoBehaviour
         });
     }
 
+    private static int presenceRequestId;
+
     public static async Awaitable HandleRichPresence()
     {
+        int requestId = ++presenceRequestId;
+
         if (EnableRichPresence.Get() == false)
         {
             client.ClearRichPresence();
@@ -94,9 +98,15 @@ public class DiscordManager : MonoBehaviour
         if (song == null)
             return;
 
-        string artworkUrl = await artworkUploader.UploadArtwork(song.GetAlbumArtworkBytes(), song.CoverMimeType);
+        string artworkUrl = await artworkUploader.UploadArtwork(
+            song.GetAlbumArtworkBytes(),
+            song.CoverMimeType
+        );
 
-        // Make sure the song hasn't changed during the upload
+        // Discard outdated requests
+        if (requestId != presenceRequestId)
+            return;
+
         if (MusicPlayer.CurrentSong() != song)
             return;
 
@@ -129,6 +139,8 @@ public class DiscordManager : MonoBehaviour
                 Debug.Log("Rich presence updated!");
             else
                 Debug.LogError("Failed to update rich presence");
+
+            Connected = true;
         });
     }
 
