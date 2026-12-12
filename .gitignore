@@ -113,3 +113,5 @@ InitTestScene*.unity*
 /BuildLinux 1.0.3.zip
 /BuildLinux 1.0.zip
 /BuildWindows
+/Assets/Packages/com.discord.partnersdk
+/Assets/Packages/com.discord.partnersdk.meta
