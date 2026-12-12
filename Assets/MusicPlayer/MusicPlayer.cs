@@ -485,9 +485,9 @@ public static class MusicPlayer
 
     public static void AddPlaylistNext(Playlist playlist)
     {
-        for (int i = musicQueue.Count; i > 0; i--)
+        for (int i = playlist.Songs.Count; i > 0; i--)
         {
-            AddNext(musicQueue[i]);
+            AddNext(playlist.GetSongs()[i]);
         }
     }
 
