@@ -32,8 +32,6 @@ public class StartUp : MonoBehaviour
     {
         document.RegisterUIReloadCallback(OnUIReload);
 
-        Application.targetFrameRate = 30;
-
         StartCoroutine(StartUpWait());
 
         SaveManager.LoadAll();
