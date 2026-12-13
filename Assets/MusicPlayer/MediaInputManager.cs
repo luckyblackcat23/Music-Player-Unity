@@ -46,7 +46,7 @@ public class MediaInputManager : MonoBehaviour
         if (song == null)
             return;
 
-        mediaPlatform?.SetMetadata(song.Title, string.Join(", ", song.Artists), song.Album, (float)song.Duration);
+        mediaPlatform?.SetMetadata(song.Title, song.Artists, song.Album, (float)song.Duration);
 
         if (song.AlbumCover != null)
         {

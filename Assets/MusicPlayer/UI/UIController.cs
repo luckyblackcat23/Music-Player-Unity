@@ -230,7 +230,7 @@ public class UIController : Singleton<UIController>
                 playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
 
                 songTitle.text = currentSong.Title;
-                songArtist.text = string.Join(", ", currentSong.Artists);
+                songArtist.text = currentSong.Artists;
             }
             else
             {
@@ -245,7 +245,7 @@ public class UIController : Singleton<UIController>
                     playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
 
                     songTitle.text = currentSong.Title;
-                    songArtist.text = string.Join(", ", currentSong.Artists);
+                    songArtist.text = currentSong.Artists;
                 };
             }
 
@@ -497,7 +497,7 @@ public class UIController : Singleton<UIController>
             }
 
             element.Q<Label>("title").text = song.Title;
-            element.Q<Label>("artist").text = string.Join(", ", song.Artists);
+            element.Q<Label>("artist").text = song.Artists;
             element.Q<Label>("duration").text = song.MetaDataLoaded ? song.Duration.ToString() : "--:--";
 
             element.userData = song;
@@ -661,7 +661,7 @@ public class UIController : Singleton<UIController>
         }
 
         element.Q<Label>("title").text = song.Title;
-        element.Q<Label>("artist").text = string.Join(", ", song.Artists);
+        element.Q<Label>("artist").text = song.Artists;
         element.Q<Label>("duration").text = song.SearchMetaDataLoaded ? song.Duration.ToString() : "--:--";
 
         if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
@@ -1034,7 +1034,7 @@ public class UIController : Singleton<UIController>
             foreach (SongInfo song in source)
             {
                 if (song.Artists != null)
-                    if (string.Join(", ", song.Artists).Contains(query, StringComparison.OrdinalIgnoreCase)) // change this later
+                    if (song.Artists.Contains(query, StringComparison.OrdinalIgnoreCase))
                         result.Add(song);
             }
         }
