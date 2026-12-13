@@ -38,7 +38,7 @@ public class SongInfo
     public string Title;
     public string RomanisedTitle;
 
-    public string Artist; // change to an array later?
+    public string[] Artists = new string[1]; // change to an array later?
     public string RomanisedArtist;
 
     public string Album;
@@ -62,7 +62,8 @@ public class SongInfo
         Title = title;
         RomanisedTitle = romanisedTitle;
 
-        Artist = artist;
+        //fix this to account for multiple artists later
+        Artists[0] = artist;
         RomanisedArtist = artist;
 
         Album = album;
@@ -98,7 +99,7 @@ public class SongInfo
                 using var tfile = TagLib.File.Create(SongPath);
 
                 Title = tfile.Tag.Title;
-                Artist = tfile.Tag.FirstPerformer;
+                Artists = tfile.Tag.Performers;
                 Album = tfile.Tag.Album;
                 Year = tfile.Tag.Year;
                 Genre = tfile.Tag.JoinedGenres;
@@ -155,7 +156,7 @@ public class SongInfo
                 if (!SearchMetaDataLoaded || overwrite)
                 {
                     Title = tfile.Tag.Title;
-                    Artist = tfile.Tag.FirstPerformer;
+                    Artists = tfile.Tag.Performers;
                     Album = tfile.Tag.Album;
                     Year = tfile.Tag.Year;
                     Genre = tfile.Tag.JoinedGenres;

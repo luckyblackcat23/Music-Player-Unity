@@ -230,7 +230,7 @@ public class UIController : Singleton<UIController>
                 playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
 
                 songTitle.text = currentSong.Title;
-                songArtist.text = currentSong.Artist;
+                songArtist.text = currentSong.Artists.ToString();
             }
             else
             {
@@ -245,7 +245,7 @@ public class UIController : Singleton<UIController>
                     playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
 
                     songTitle.text = currentSong.Title;
-                    songArtist.text = currentSong.Artist;
+                    songArtist.text = currentSong.Artists.ToString();
                 };
             }
 
@@ -495,7 +495,7 @@ public class UIController : Singleton<UIController>
             }
 
             element.Q<Label>("title").text = song.Title;
-            element.Q<Label>("artist").text = song.Artist;
+            element.Q<Label>("artist").text = song.Artists.ToString();
             element.Q<Label>("duration").text = song.MetaDataLoaded ? song.Duration.ToString() : "--:--";
 
             element.userData = song;
@@ -657,7 +657,7 @@ public class UIController : Singleton<UIController>
         }
 
         element.Q<Label>("title").text = song.Title;
-        element.Q<Label>("artist").text = song.Artist;
+        element.Q<Label>("artist").text = song.Artists.ToString();
         element.Q<Label>("duration").text = song.SearchMetaDataLoaded ? song.Duration.ToString() : "--:--";
 
         if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
@@ -1029,8 +1029,8 @@ public class UIController : Singleton<UIController>
         {
             foreach (SongInfo song in source)
             {
-                if (song.Artist != null)
-                    if (song.Artist.Contains(query, StringComparison.OrdinalIgnoreCase))
+                if (song.Artists != null)
+                    if (song.Artists.ToString().Contains(query, StringComparison.OrdinalIgnoreCase)) // change this later
                         result.Add(song);
             }
         }
