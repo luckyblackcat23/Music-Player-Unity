@@ -61,7 +61,7 @@ public class DiscordManager : MonoBehaviour
             activity.SetType(ActivityTypes.Listening);
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
-            activity.SetState(song.Artists.ToString());
+            activity.SetState(string.Join(", ", song.Artists));
 
             client.UpdateRichPresence(activity, (ClientResult result) =>
             {
@@ -76,7 +76,7 @@ public class DiscordManager : MonoBehaviour
             activity.SetType(ActivityTypes.Listening);
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
-            activity.SetState(song.Artists.ToString());
+            activity.SetState(string.Join(", ", song.Artists));
 
 
             ActivityTimestamps timestamps = new ActivityTimestamps();
@@ -128,7 +128,7 @@ public class DiscordManager : MonoBehaviour
         activity.SetType(ActivityTypes.Listening);
         activity.SetName(song.Title);
         activity.SetDetails(song.Title);
-        activity.SetState(song.Artists.ToString());
+        activity.SetState(string.Join(", ", song.Artists));
 
         Debug.Log(ulong.Parse(DateTime.UtcNow.ToUnixTime()));
 

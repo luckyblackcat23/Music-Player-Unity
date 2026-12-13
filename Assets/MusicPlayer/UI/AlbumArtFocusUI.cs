@@ -92,7 +92,7 @@ public class AlbumArtFocusUI : MonoBehaviour
                 };
             }
 
-            songArtist.text = currentSong.Artists.ToString();
+            songArtist.text = string.Join(", ", currentSong.Artists);
             songTitle.text = currentSong.Title;
             songAlbum.text = currentSong.Album;
         });
