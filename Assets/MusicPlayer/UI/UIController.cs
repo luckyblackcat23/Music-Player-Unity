@@ -488,6 +488,8 @@ public class UIController : Singleton<UIController>
 
         if (song != null)
         {
+            song.AcquireAlbumCover();
+
             if (!song.MetaDataLoaded)
             {
                 song.GetSongInfo();
@@ -650,6 +652,8 @@ public class UIController : Singleton<UIController>
         }
 
         data.Song = song;
+
+        song.AcquireAlbumCover();
 
         if (!song.MetaDataLoaded)
         {

@@ -216,8 +216,20 @@ public class SongInfo
         }
     }
 
+    private int AlbumCoverReferences;
+
+    public void AcquireAlbumCover()
+    {
+        AlbumCoverReferences++;
+    }
+
     public void DisposeAlbumCover()
     {
+        AlbumCoverReferences--;
+
+        if (AlbumCoverReferences > 0)
+            return;
+
         if (AlbumCover != null)
         {
             UnityEngine.Object.Destroy(AlbumCover);
