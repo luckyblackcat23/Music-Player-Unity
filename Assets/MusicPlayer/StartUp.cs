@@ -70,7 +70,7 @@ public class StartUp : MonoBehaviour
         // Wait for songs to finish caching, with a 10 second timeout.
         timeElapsed = 0f;
 
-        while (!MusicPlayer.songsCached && !DiscordManager.Connected && timeElapsed < 10f)
+        while (!MusicPlayer.songsCached && (!DiscordManager.Connected || Application.isEditor) && timeElapsed < 10f)
         {
             timeElapsed += Time.deltaTime;
             yield return null;
