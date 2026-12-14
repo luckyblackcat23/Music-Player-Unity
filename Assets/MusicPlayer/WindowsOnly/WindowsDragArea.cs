@@ -4,7 +4,7 @@ public sealed class WindowsDragArea : MonoBehaviour
 {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
     private int dragTop = 0;
-    private int dragLeft = 40;
+    private int dragLeft = 80;
     private int dragRight = 120;
     private int dragBottom = 40;
 
