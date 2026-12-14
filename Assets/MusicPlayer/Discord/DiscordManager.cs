@@ -10,6 +10,7 @@ public class DiscordManager : MonoBehaviour
 
     private static Client client;
     private static Activity activity;
+    private static ActivityAssets assets;
     private static string codeVerifier;
 
     private static SaveString discordToken = new SaveString("Discord Token");
@@ -44,7 +45,7 @@ public class DiscordManager : MonoBehaviour
         artworkUploader = new ArtworkUploader("https://music-player-artwork.gamingcheetah95.workers.dev", "3899418");
 
         MusicPlayer.OnSongChange.AddListener(() => Task.Run(HandleRichPresence));
-        //MusicPlayer.OnPause
+        MusicPlayer.OnPause.AddListener(SetPauseDetails);
         MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
         MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
     }
@@ -55,36 +56,63 @@ public class DiscordManager : MonoBehaviour
         client?.Dispose();
     }
 
+    public static void SetDefaultDetails()
+    {
+        activity.SetType(ActivityTypes.Listening);
+
+        activity.SetDetails("testing music player");
+        activity.SetState("nothing playing just yet");
+
+        client.UpdateRichPresence(activity, (ClientResult result) =>
+        {
+            if (result.Successful())
+            {
+                Debug.Log("Rich presence updated!");
+            }
+            else
+            {
+                Debug.LogError("Failed to update rich presence");
+            }
+        });
+    }
+
+    public static void SetPauseDetails()
+    {
+        assets.SetSmallImage("paused");
+        assets.SetSmallText("Paused");
+
+        activity.SetAssets(assets);
+        activity.Timestamps().SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()));
+
+        client.UpdateRichPresence(activity, (ClientResult result) =>
+        {
+            if (result.Successful())
+                Debug.Log("Rich presence updated!");
+            else
+                Debug.LogError("Failed to update rich presence");
+        });
+    }
+
     public static void SetSimpleDetails()
     {
         SongInfo song = MusicPlayer.CurrentSong();
 
         if (song == null)
         {
-            activity.SetType(ActivityTypes.Listening);
-            activity.SetName(song.Title);
-            activity.SetDetails(song.Title);
-            activity.SetState(song.Artists);
-
-            client.UpdateRichPresence(activity, (ClientResult result) =>
-            {
-                if (result.Successful())
-                    Debug.Log("Rich presence updated!");
-                else
-                    Debug.LogError("Failed to update rich presence");
-            });
+            SetPauseDetails();
         }
         else
         {
+            assets.SetSmallImage(null);
+            ActivityTimestamps timestamps = new ActivityTimestamps();
+            timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
+            timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
+
             activity.SetType(ActivityTypes.Listening);
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
             activity.SetState(song.Artists);
-
-
-            ActivityTimestamps timestamps = new ActivityTimestamps();
-            timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
-            timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
+            activity.SetAssets(assets);
             activity.SetTimestamps(timestamps);
 
             client.UpdateRichPresence(activity, (ClientResult result) =>
@@ -142,7 +170,7 @@ public class DiscordManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(artworkUrl))
         {
-            ActivityAssets assets = new ActivityAssets();
+            assets = new ActivityAssets();
             assets.SetLargeImage(artworkUrl);
             assets.SetLargeText(song.Album);
 
@@ -186,22 +214,7 @@ public class DiscordManager : MonoBehaviour
 
         if(EnableRichPresence.Get() == true)
         {
-            activity.SetType(ActivityTypes.Listening);
-
-            activity.SetDetails("testing music player");
-            activity.SetState("nothing playing just yet");
-
-            client.UpdateRichPresence(activity, (ClientResult result) =>
-            {
-                if (result.Successful())
-                {
-                    Debug.Log("Rich presence updated!");
-                }
-                else
-                {
-                    Debug.LogError("Failed to update rich presence");
-                }
-            });
+            SetDefaultDetails();
         }
     }
 
