@@ -2,7 +2,7 @@
     <Style src="project://database/Assets/MusicPlayer/UI/MusicPlayerStyling.uss?fileID=7433441132597879392&amp;guid=e31be3d781b4572418858f823860acfb&amp;type=3#MusicPlayerStyling"/>
     <ui:VisualElement name="root" style="flex-grow: 1;">
         <ui:VisualElement name="Background" class="FocusShaderBackground" style="flex-grow: 1; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-color: rgb(31, 31, 31);"/>
-        <ui:VisualElement name="TopBar" style="height: 50px; width: 100%; background-color: rgba(0, 0, 0, 0.722);"/>
+        <ui:VisualElement name="TopBar" style="height: 50px; width: 100%; background-color: rgba(0, 0, 0, 0.098);"/>
         <AccentButton name="Exit" icon-image="project://database/Assets/MusicPlayer/Sprites/MusicPlayerUIAssets.png?fileID=315903273&amp;guid=dde93689df3044747a6adfd581d9ae89&amp;type=3#MusicPlayerUIAssets_9" class="ButtonHover ButtonPressed" style="background-color: rgba(0, 0, 0, 0); border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; width: 36px; height: 36px; position: absolute;"/>
         <ui:VisualElement name="MainView" style="flex-grow: 1;">
             <ui:VisualElement>

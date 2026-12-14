@@ -56,7 +56,6 @@ public class MediaInputManager : MonoBehaviour
 
     private void HandleSeek(float seconds)
     {
-        // Replace this with your actual MusicPlayer seek method.
         MusicPlayer.SetSongTime(seconds);
 
         // Immediately update Windows' timeline.
