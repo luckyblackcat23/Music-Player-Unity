@@ -103,7 +103,7 @@ public class UIController : Singleton<UIController>
 
     public Sprite FolderIcon;
 
-    void OnEnable()
+    void Awake()
     {
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(Initialize);
     }

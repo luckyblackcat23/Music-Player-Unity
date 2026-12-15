@@ -50,8 +50,10 @@ public static class MusicPlayer
 
     public static SongInfo[] cachedSongs;
 
-    public static SaveString currentSongPath = new SaveString("LastLoadedSongPath");
+    public static string currentSongPath;
+    public static Playlist SaveQueue = new Playlist("queueSave", Globals.SaveFolderPath, false);
 
+    public static SaveInt currentSongIndexSave = new SaveInt("Current Song Index");
     public static int currentSongIndex = 0;
     public static SongInfo CurrentSong()
     {
@@ -105,23 +107,25 @@ public static class MusicPlayer
         {
             SongInfo song = CurrentSong();
             if (song != null)
-                currentSongPath.Set(song.SongPath);
+                currentSongPath = song.SongPath;
+
+            SaveQueue.RemoveAllSongs();
+            SaveQueue.AddSongs(musicQueue);
         });
 
-        if (string.IsNullOrEmpty(currentSongPath))
-            playbackTime.Set(0);
-        else
+        StartUp.OnLoad += () => 
         {
-            if (GetCachedSong(currentSongPath, out SongInfo lastSong))
+            SaveQueue.Load();
+
+            if (SaveQueue.Songs.NotNullOrEmpty())
             {
-                lastSong.GetSongInfo();
-                PlayNow(lastSong, false);
+                AddPlaylist(SaveQueue);
+
+                currentSongIndex = currentSongIndexSave.Get();
             }
             else
-            {
                 playbackTime.Set(0);
-            }
-        }
+        };
 
         PlaylistDirectoryNode = FileNode.BuildTree(Globals.PlaylistsPath);
     }
@@ -273,7 +277,7 @@ public static class MusicPlayer
     {
         if (currentStream == 0)
             return 0f;
-
+        
         long position = Bass.ChannelGetPosition(currentStream);
 
         return (float)Bass.ChannelBytes2Seconds(currentStream, position);

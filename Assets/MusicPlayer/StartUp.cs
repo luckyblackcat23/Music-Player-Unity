@@ -21,6 +21,8 @@ public class StartUp : MonoBehaviour
 
     public static bool debug;
 
+    public static event Action OnLoad;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     public static void Initialization()
     {
@@ -90,6 +92,8 @@ public class StartUp : MonoBehaviour
 
         // Load the main scene.
         SceneManager.LoadScene(1, LoadSceneMode.Additive);
+
+        OnLoad?.Invoke();
 
         // Fade out the startup UI.
         fade = 1f;
