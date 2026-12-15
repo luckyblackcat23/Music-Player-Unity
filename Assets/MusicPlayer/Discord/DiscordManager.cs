@@ -6,7 +6,7 @@ using Tools;
 
 public class DiscordManager : MonoBehaviour
 {
-    private static ulong clientId = 1580666034292265022; // Set this in the Unity Inspector from the dev portal
+    private static ulong clientId = 1405657460777160755; // Set this in the Unity Inspector from the dev portal
 
     private static Client client;
     private static Activity activity;
@@ -22,8 +22,8 @@ public class DiscordManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     public static void Initialize()
     {
-        if (Application.isEditor)
-            return;
+        //if (Application.isEditor)
+            //return;
 
         client = new Client();
 
@@ -82,22 +82,19 @@ public class DiscordManager : MonoBehaviour
         assets.SetLargeImage(activity.Assets().LargeImage());
         assets.SetLargeText(activity.Assets().LargeText());
 
-        assets.SetSmallImage("paused");
+        assets.SetSmallImage("pausedicon");//evil fucked up unfixable line???
         assets.SetSmallText("Paused");
 
         activity.SetAssets(assets);
 
         ActivityTimestamps timestamps = new ActivityTimestamps();
-        timestamps.SetStart(0);
 
         activity.SetTimestamps(timestamps);
 
         client.UpdateRichPresence(activity, (ClientResult result) =>
         {
-            if (result.Successful())
-                Debug.Log("Rich presence updated!");
-            else
-                Debug.LogError("Failed to update rich presence");
+            if (!result.Successful())
+                Debug.LogError("Failed to update rich presence \n" + result.Error());
         });
     }
 
