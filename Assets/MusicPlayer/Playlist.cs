@@ -205,7 +205,7 @@ public class Playlist
     /// <summary>
     /// Adds multiple songs to the playlist.
     /// </summary>
-    public void AddSongs(List<SongInfo> songs, bool save = true)
+    public void AddSongs(IEnumerable<SongInfo> songs, bool save = true)
     {
         if (songs == null)
             return;
@@ -235,6 +235,19 @@ public class Playlist
     {
         if (!Songs.Remove(songPath))
             return;
+
+        if (save)
+            Save();
+    }
+
+    /// <summary>
+    /// DO NOT CALL THIS LIGHTLY
+    /// Almost entirely just here to make using a playlist as a backend save queue easier
+    /// </summary>
+    /// <param name="save"></param>
+    public void RemoveAllSongs(bool save = true)
+    {
+        Songs.Clear();
 
         if (save)
             Save();
