@@ -82,7 +82,7 @@ public class DiscordManager : MonoBehaviour
         assets.SetLargeImage(activity.Assets().LargeImage());
         assets.SetLargeText(activity.Assets().LargeText());
 
-        assets.SetSmallImage("pausedicon");//evil fucked up unfixable line???
+        assets.SetSmallImage("https://pub-d694b25113454d7788095dd3d472da09.r2.dev/pause%20icon.png");//evil fucked up unfixable line???
         assets.SetSmallText("Paused");
 
         activity.SetAssets(assets);
