@@ -10,7 +10,6 @@ public class DiscordManager : MonoBehaviour
 
     private static Client client;
     private static Activity activity;
-    private static ActivityAssets assets;
     private static string codeVerifier;
 
     private static SaveString discordToken = new SaveString("Discord Token");
@@ -78,11 +77,20 @@ public class DiscordManager : MonoBehaviour
 
     public static void SetPauseDetails()
     {
+        ActivityAssets assets = new();
+
+        assets.SetLargeImage(activity.Assets().LargeImage());
+        assets.SetLargeText(activity.Assets().LargeText());
+
         assets.SetSmallImage("paused");
         assets.SetSmallText("Paused");
 
         activity.SetAssets(assets);
-        activity.Timestamps().SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()));
+
+        ActivityTimestamps timestamps = new ActivityTimestamps();
+        timestamps.SetStart(0);
+
+        activity.SetTimestamps(timestamps);
 
         client.UpdateRichPresence(activity, (ClientResult result) =>
         {
@@ -103,7 +111,11 @@ public class DiscordManager : MonoBehaviour
         }
         else
         {
-            assets.SetSmallImage(null);
+            ActivityAssets assets = new();
+
+            assets.SetLargeImage(activity.Assets().LargeImage());
+            assets.SetLargeText(activity.Assets().LargeText());
+
             ActivityTimestamps timestamps = new ActivityTimestamps();
             timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
             timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
@@ -170,6 +182,8 @@ public class DiscordManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(artworkUrl))
         {
+            ActivityAssets assets = new();
+
             assets = new ActivityAssets();
             assets.SetLargeImage(artworkUrl);
             assets.SetLargeText(song.Album);
