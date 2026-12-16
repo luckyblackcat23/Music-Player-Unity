@@ -597,11 +597,11 @@ public class UIController : Singleton<UIController>
                 playlistTitle.text = playlist.Name;
                 playlistIcon.style.backgroundImage = albumArt.style.backgroundImage;
 
-                songList.itemsSource = playlist.GetSongs().ToArray();
+                songList.itemsSource = playlist.SongPaths;
 
                 DisplayPlaylistInfo();
 
-                RefreshSongList();
+                RebuildSongList();
             };
             Action actionDouble = () => PlayPlaylist(playlist);
 
@@ -642,7 +642,7 @@ public class UIController : Singleton<UIController>
 
     void BindSongListItem(VisualElement element, int index)
     {
-        string songPath = (string)songList.itemsSource[index];
+        string songPath = (string)(songList.itemsSource)[index];
 
         if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
             return;
