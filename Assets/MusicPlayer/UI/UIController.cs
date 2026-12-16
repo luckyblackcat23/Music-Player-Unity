@@ -1,6 +1,7 @@
 using MyBox;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static UnityEngine.Analytics.IAnalytic;
@@ -353,7 +354,7 @@ public class UIController : Singleton<UIController>
 
         songList.fixedItemHeight = 100;
 
-        songs = MusicPlayer.cachedPaths;
+        songs = MusicPlayer.cachedSongs.Keys.ToArray();
 
         songList.itemsSource = songs;
 
@@ -391,7 +392,7 @@ public class UIController : Singleton<UIController>
             if (x.newValue == string.Empty)
             {
                 if (playlistInfoDisplayed)
-                    songList.itemsSource = selectedPlaylist.GetSongs().ToArray();
+                    songList.itemsSource = selectedPlaylist.SongPaths;
                 else
                     songList.itemsSource = songs;
             }

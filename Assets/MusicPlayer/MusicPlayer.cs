@@ -48,8 +48,7 @@ public static class MusicPlayer
 
     public static List<string> musicQueue = new();
 
-    public static SongInfo[] cachedSongs;
-    public static string[] cachedPaths;
+    public static Dictionary<string, SongInfo> cachedSongs;
 
     public static string currentSongPath;
     public static Playlist SaveQueue = new Playlist("queueSave", Globals.SaveFolderPath, false);
@@ -128,7 +127,7 @@ public static class MusicPlayer
         {
             SaveQueue.Load();
 
-            if (SaveQueue.Songs.NotNullOrEmpty())
+            if (SaveQueue.SongPaths.NotNullOrEmpty())
             {
                 AddPlaylist(SaveQueue);
 
@@ -491,9 +490,9 @@ public static class MusicPlayer
             if (shuffle_)
             {
                 //use another array to be shuffled (not shuffling the original array, in order to preserve user initialized order)
-                string[] temp = new string[cachedPaths.Length];
-                cachedPaths.CopyTo(temp, 0);
-
+                string[] temp = new string[cachedSongs.Count];
+                cachedSongs.Keys.CopyTo(temp, 0);
+                
                 System.Random rand = new();
 
                 //shuffle the temporary array
@@ -504,7 +503,7 @@ public static class MusicPlayer
             }
             else
             {
-                musicQueue = cachedPaths.ToList();
+                musicQueue = cachedSongs.Keys.ToList();
             }
         }
         else
@@ -521,7 +520,7 @@ public static class MusicPlayer
 
         currentSongIndex = 0;
 
-        foreach (string song in playlist.Songs)
+        foreach (string song in playlist.SongPaths)
         {
             musicQueue.Add(song);
         }
@@ -532,7 +531,7 @@ public static class MusicPlayer
 
     public static void AddPlaylist(Playlist playlist)
     {
-        foreach (string song in playlist.Songs)
+        foreach (string song in playlist.SongPaths)
         {
             musicQueue.Add(song);
         }
@@ -608,14 +607,12 @@ public static class MusicPlayer
 
         List<Task> tasks = new();
 
-        cachedSongs = new SongInfo[fileInfo.Length];
-        cachedPaths = new string[fileInfo.Length];
+        cachedSongs = new Dictionary<string, SongInfo>();
 
         for (int i = 0; i < fileInfo.Length; i++)
         {
             SongInfo song = new SongInfo(fileInfo[i].FullName);
-            cachedSongs[i] = song;
-            cachedPaths[i] = fileInfo[i].FullName;
+            cachedSongs.Add(fileInfo[i].FullName, song);
 
             tasks.Add(Task.Run(() =>
             {
@@ -632,7 +629,7 @@ public static class MusicPlayer
         //run after the simple data is loaded. the simple data is what's required to actually start the program without issues. this can wait a few seconds.
         await Task.Run(() =>
         {
-            Parallel.ForEach(cachedSongs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, song => song.GetComplexMetaData());
+            Parallel.ForEach(cachedSongs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, song => song.Value.GetComplexMetaData());
         });
 
         Debug.Log($"Finished loading complex data");
@@ -655,21 +652,8 @@ public static class MusicPlayer
 
         string targetPath = Path.GetFullPath(path);
 
-        for (int i = 0; i < cachedSongs.Length; i++)
-        {
-            SongInfo cachedSong = cachedSongs[i];
-
-            if (cachedSong == null || string.IsNullOrEmpty(cachedSong.SongPath))
-                continue;
-
-            string cachedPath = Path.GetFullPath(cachedSong.SongPath);
-
-            if (string.Equals(cachedPath, targetPath, StringComparison.OrdinalIgnoreCase))
-            {
-                song = cachedSong;
-                return true;
-            }
-        }
+        if (cachedSongs.TryGetValue(targetPath, out song))
+            return true;
 
         return false;
     }

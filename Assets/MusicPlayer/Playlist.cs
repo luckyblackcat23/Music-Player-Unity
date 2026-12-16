@@ -56,7 +56,7 @@ public class Playlist
     /// <summary>
     /// Songs contained in this playlist, in playlist order.
     /// </summary>
-    public List<string> Songs { get; } = new();
+    public List<string> SongPaths { get; } = new();
     public List<SongInfo> SongInfos;
 
     /// <summary>
@@ -133,7 +133,7 @@ public class Playlist
     /// </summary>
     public void Load()
     {
-        Songs.Clear();
+        SongPaths.Clear();
         directives.Clear();
 
         if (!File.Exists(Path))
@@ -150,7 +150,7 @@ public class Playlist
                 continue;
             }
 
-            Songs.Add(line);
+            SongPaths.Add(line);
         }
     }
 
@@ -169,7 +169,7 @@ public class Playlist
         foreach (string directive in directives)
             writer.WriteLine(directive);
 
-        foreach (string song in Songs)
+        foreach (string song in SongPaths)
             writer.WriteLine(song);
     }
 
@@ -192,11 +192,11 @@ public class Playlist
         if (string.IsNullOrEmpty(songPath))
             return;
 
-        if (Songs.Contains(songPath))
+        if (SongPaths.Contains(songPath))
             //maybe add a confirmation window instead here?
             return;
 
-        Songs.Add(songPath);
+        SongPaths.Add(songPath);
 
         if (save)
             Save();
@@ -248,7 +248,7 @@ public class Playlist
     /// </summary>
     public void RemoveSong(string songPath, bool save = true)
     {
-        if (!Songs.Remove(songPath))
+        if (!SongPaths.Remove(songPath))
             return;
 
         if (save)
@@ -262,7 +262,7 @@ public class Playlist
     /// <param name="save"></param>
     public void RemoveAllSongs(bool save = true)
     {
-        Songs.Clear();
+        SongPaths.Clear();
 
         if (save)
             Save();
@@ -273,10 +273,10 @@ public class Playlist
     /// </summary>
     public void RemoveSongAt(int index, bool save = true)
     {
-        if (index < 0 || index >= Songs.Count)
+        if (index < 0 || index >= SongPaths.Count)
             return;
 
-        Songs.RemoveAt(index);
+        SongPaths.RemoveAt(index);
 
         if (save)
             Save();
@@ -287,19 +287,19 @@ public class Playlist
     /// </summary>
     public void MoveSong(int from, int to, bool save = true)
     {
-        if (from < 0 || from >= Songs.Count)
+        if (from < 0 || from >= SongPaths.Count)
             return;
 
-        if (to < 0 || to >= Songs.Count)
+        if (to < 0 || to >= SongPaths.Count)
             return;
 
         if (from == to)
             return;
 
-        string song = Songs[from];
+        string song = SongPaths[from];
 
-        Songs.RemoveAt(from);
-        Songs.Insert(to, song);
+        SongPaths.RemoveAt(from);
+        SongPaths.Insert(to, song);
 
         if (save)
             Save();
@@ -312,7 +312,7 @@ public class Playlist
     {
         List<SongInfo> songs = new();
 
-        foreach (string path in Songs)
+        foreach (string path in SongPaths)
         {
             if (MusicPlayer.GetCachedSong(path, out SongInfo song))
                 songs.Add(song);
@@ -329,9 +329,9 @@ public class Playlist
         if (SongInfos == null)
             return SongInfos;
 
-        List<SongInfo> songs = new List<SongInfo>(Songs.Count);
+        List<SongInfo> songs = new List<SongInfo>(SongPaths.Count);
 
-        foreach (string path in Songs)
+        foreach (string path in SongPaths)
         {
             if (MusicPlayer.GetCachedSong(path, out SongInfo song))
             {
@@ -350,7 +350,7 @@ public class Playlist
 
     public bool TryGetFirstSong(out SongInfo song)
     {
-        foreach (string path in Songs)
+        foreach (string path in SongPaths)
         {
             if (MusicPlayer.GetCachedSong(path, out song))
                 return true;
@@ -365,7 +365,7 @@ public class Playlist
     /// </summary>
     public bool Contains(SongInfo song)
     {
-        return song != null && Songs.Contains(song.SongPath);
+        return song != null && SongPaths.Contains(song.SongPath);
     }
 
     /// <summary>
@@ -373,7 +373,7 @@ public class Playlist
     /// </summary>
     public bool Contains(string songPath)
     {
-        return Songs.Contains(songPath);
+        return SongPaths.Contains(songPath);
     }
 
     /// <summary>
