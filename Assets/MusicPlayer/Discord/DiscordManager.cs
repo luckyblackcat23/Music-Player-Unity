@@ -6,7 +6,7 @@ using Tools;
 
 public class DiscordManager : MonoBehaviour
 {
-    private static ulong clientId = 1405657460777160755; // Set this in the Unity Inspector from the dev portal
+    private static ulong clientId = 1580666034292265022; // Set this in the Unity Inspector from the dev portal
 
     private static Client client;
     private static Activity activity;
@@ -14,6 +14,8 @@ public class DiscordManager : MonoBehaviour
 
     private static SaveString discordToken = new SaveString("Discord Token");
     public static SaveBool EnableRichPresence = new SaveBool("Discord Rich Presence", defaultValue: false);
+
+    private static string artworkUrl;
 
     public static bool Connected;
 
@@ -43,7 +45,7 @@ public class DiscordManager : MonoBehaviour
 
         artworkUploader = new ArtworkUploader("https://music-player-artwork.gamingcheetah95.workers.dev", "3899418");
 
-        MusicPlayer.OnSongChange.AddListener(() => Task.Run(HandleRichPresence));
+        MusicPlayer.OnSongChange.AddListener(() => { _ = HandleRichPresence(); });
         MusicPlayer.OnPause.AddListener(SetPauseDetails);
         MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
         MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
@@ -79,10 +81,10 @@ public class DiscordManager : MonoBehaviour
     {
         ActivityAssets assets = new();
 
-        assets.SetLargeImage(activity.Assets().LargeImage());
-        assets.SetLargeText(activity.Assets().LargeText());
+        assets.SetLargeImage(artworkUrl);
+        assets.SetLargeText(MusicPlayer.CurrentSong().Album);
 
-        assets.SetSmallImage("https://pub-d694b25113454d7788095dd3d472da09.r2.dev/pause%20icon.png");//evil fucked up unfixable line???
+        assets.SetSmallImage("pause");//evil fucked up unfixable line???
         assets.SetSmallText("Paused");
 
         activity.SetAssets(assets);
@@ -102,17 +104,15 @@ public class DiscordManager : MonoBehaviour
     {
         SongInfo song = MusicPlayer.CurrentSong();
 
+        if (activity == null)
+            return;
+
         if (song == null)
         {
             SetPauseDetails();
         }
         else
         {
-            ActivityAssets assets = new();
-
-            assets.SetLargeImage(activity.Assets().LargeImage());
-            assets.SetLargeText(activity.Assets().LargeText());
-
             ActivityTimestamps timestamps = new ActivityTimestamps();
             timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
             timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
@@ -121,7 +121,6 @@ public class DiscordManager : MonoBehaviour
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
             activity.SetState(song.Artists);
-            activity.SetAssets(assets);
             activity.SetTimestamps(timestamps);
 
             client.UpdateRichPresence(activity, (ClientResult result) =>
@@ -151,7 +150,7 @@ public class DiscordManager : MonoBehaviour
         if (song == null)
             return;
 
-        string artworkUrl = await artworkUploader.UploadArtwork(
+        artworkUrl = await artworkUploader.UploadArtwork(
             song.GetAlbumArtworkBytes(),
             song.CoverMimeType
         );
@@ -189,14 +188,14 @@ public class DiscordManager : MonoBehaviour
         }
 
         client.UpdateRichPresence(activity, (ClientResult result) =>
-        {
-            if (result.Successful())
-                Debug.Log("Rich presence updated!");
-            else
-                Debug.LogError("Failed to update rich presence");
+            {
+                if (result.Successful())
+                    Debug.Log($"Discord: Presence updated for {song.Title} | {artworkUrl}");
+                else
+                    Debug.LogError($"Discord: Presence update failed: {result.Error()}");
 
-            Connected = true;
-        });
+                Connected = true;
+            });
     }
 
     private static void OnLog(string message, LoggingSeverity severity)

@@ -46,9 +46,10 @@ public static class MusicPlayer
 
     public static SaveBool AudioNormalisationEnabled = new SaveBool("AudioNormalisationEnabled", defaultValue: true);
 
-    public static List<SongInfo> musicQueue = new();
+    public static List<string> musicQueue = new();
 
     public static SongInfo[] cachedSongs;
+    public static string[] cachedPaths;
 
     public static string currentSongPath;
     public static Playlist SaveQueue = new Playlist("queueSave", Globals.SaveFolderPath, false);
@@ -60,7 +61,17 @@ public static class MusicPlayer
         if (musicQueue == null || musicQueue?.Count == 0)
             return null;
         else
-            return musicQueue[currentSongIndex];
+        {
+            string path = musicQueue[currentSongIndex];
+
+            if (GetCachedSong(musicQueue[currentSongIndex], out SongInfo song))
+                return song;
+            else
+            {
+                Debug.LogWarning($"Path not cached: {path}");
+                return null;
+            }
+        }
     }
 
     [Space(10)]
@@ -141,6 +152,8 @@ public static class MusicPlayer
         OnPlay.RemoveAllListeners();
         OnPause.RemoveAllListeners();
         OnSongShuffle.RemoveAllListeners();
+
+        SaveQueue.Save();
     }
 
     static bool songEnding = true;
@@ -348,9 +361,24 @@ public static class MusicPlayer
     public static void PlayNow(SongInfo song, bool startPlayback = true)
     {
         if (musicQueue.Count > 0)
-            musicQueue.Insert(currentSongIndex, song);
+            musicQueue.Insert(currentSongIndex, song.SongPath);
         else
-            musicQueue.Add(song);
+            musicQueue.Add(song.SongPath);
+
+        Stop();
+
+        Play(startPlayback);
+    }
+
+    /// <summary>
+    /// Have this song play now, replacing the current song
+    /// </summary>
+    public static void PlayNow(string songPath, bool startPlayback = true)
+    {
+        if (musicQueue.Count > 0)
+            musicQueue.Insert(currentSongIndex, songPath);
+        else
+            musicQueue.Add(songPath);
 
         Stop();
 
@@ -374,24 +402,40 @@ public static class MusicPlayer
     public static void AddNext(SongInfo song)
     {
         if(musicQueue.Count <= 0)
-            AddStart(song);
+            AddStart(song.SongPath);
         else
-            musicQueue.Insert(currentSongIndex + 1, song);
+            musicQueue.Insert(currentSongIndex + 1, song.SongPath);
+    }
+
+    /// <summary>
+    /// Have this song play next in the queue
+    /// </summary>
+    public static void AddNext(string songPath)
+    {
+        if (musicQueue.Count <= 0)
+            AddStart(songPath);
+        else
+            musicQueue.Insert(currentSongIndex + 1, songPath);
     }
 
     public static void AddEnd(SongInfo song)
     {
-        musicQueue.Add(song);
+        musicQueue.Add(song.SongPath);
     }
 
     public static void AddStart(SongInfo song)
     {
-        musicQueue.Insert(0, song);
+        musicQueue.Insert(0, song.SongPath);
+    }
+
+    public static void AddStart(string songPath)
+    {
+        musicQueue.Insert(0, songPath);
     }
 
     public static void AddPrevious(SongInfo song)
     {
-        musicQueue.Insert(currentSongIndex - 1, song);
+        musicQueue.Insert(currentSongIndex - 1, song.SongPath);
     }
 
     public static void SetSongTime(float time)
@@ -418,7 +462,7 @@ public static class MusicPlayer
         if (shuffle_)
         {
             //use another array to be shuffled (not shuffling the original array, in order to preserve user initialized order)
-            SongInfo[] temp = new SongInfo[musicQueue.Count];
+            string[] temp = new string[musicQueue.Count];
             musicQueue.CopyTo(temp, 0);
 
             System.Random rand = new();
@@ -447,8 +491,8 @@ public static class MusicPlayer
             if (shuffle_)
             {
                 //use another array to be shuffled (not shuffling the original array, in order to preserve user initialized order)
-                SongInfo[] temp = new SongInfo[cachedSongs.Length];
-                cachedSongs.CopyTo(temp, 0);
+                string[] temp = new string[cachedPaths.Length];
+                cachedPaths.CopyTo(temp, 0);
 
                 System.Random rand = new();
 
@@ -460,7 +504,7 @@ public static class MusicPlayer
             }
             else
             {
-                musicQueue = cachedSongs.ToList();
+                musicQueue = cachedPaths.ToList();
             }
         }
         else
@@ -477,7 +521,7 @@ public static class MusicPlayer
 
         currentSongIndex = 0;
 
-        foreach (SongInfo song in playlist.GetSongs())
+        foreach (string song in playlist.Songs)
         {
             musicQueue.Add(song);
         }
@@ -488,7 +532,7 @@ public static class MusicPlayer
 
     public static void AddPlaylist(Playlist playlist)
     {
-        foreach (SongInfo song in playlist.GetSongs())
+        foreach (string song in playlist.Songs)
         {
             musicQueue.Add(song);
         }
@@ -526,7 +570,7 @@ public static class MusicPlayer
     {
         if (musicQueue.Count > 0)
         {
-            SongInfo currentSong = musicQueue[currentSongIndex];
+            string currentSong = musicQueue[currentSongIndex];
 
             musicQueue.Shuffle();
 
@@ -565,11 +609,13 @@ public static class MusicPlayer
         List<Task> tasks = new();
 
         cachedSongs = new SongInfo[fileInfo.Length];
+        cachedPaths = new string[fileInfo.Length];
 
         for (int i = 0; i < fileInfo.Length; i++)
         {
             SongInfo song = new SongInfo(fileInfo[i].FullName);
             cachedSongs[i] = song;
+            cachedPaths[i] = fileInfo[i].FullName;
 
             tasks.Add(Task.Run(() =>
             {

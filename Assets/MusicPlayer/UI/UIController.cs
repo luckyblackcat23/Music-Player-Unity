@@ -33,13 +33,13 @@ public class UIController : Singleton<UIController>
     PlaylistSelector playlistSelector;
 
     [Header("Data")]
-    SongInfo[] songs;
-    List<SongInfo> queue = new();
+    string[] songs;
+    List<string> queue = new();
     FileNode playlistDirectory;
     FileNode currentPlaylistDirectory;
 
-    List<SongInfo> searchTempSongs = new();
-    List<SongInfo> searchTempSongsQueue = new();
+    List<string> searchTempSongs = new();
+    List<string> searchTempSongsQueue = new();
     List<FileNode> searchTempSongsPlaylists = new();
 
     VisualElement popOutView;
@@ -352,7 +352,7 @@ public class UIController : Singleton<UIController>
 
         songList.fixedItemHeight = 100;
 
-        songs = MusicPlayer.cachedSongs;
+        songs = MusicPlayer.cachedPaths;
 
         songList.itemsSource = songs;
 
@@ -484,9 +484,9 @@ public class UIController : Singleton<UIController>
 
     void BindQueueItem(VisualElement element, int index)
     {
-        SongInfo song = ((List<SongInfo>)songQueue.itemsSource)[index];
+        string songPath = ((List<string>)songQueue.itemsSource)[index];
 
-        if (song != null)
+        if (MusicPlayer.GetCachedSong(songPath, out SongInfo song))
         {
             song.AcquireAlbumCover();
 
@@ -500,7 +500,7 @@ public class UIController : Singleton<UIController>
             element.Q<Label>("artist").text = song.Artists;
             element.Q<Label>("duration").text = song.MetaDataLoaded ? song.Duration.ToString() : "--:--";
 
-            element.userData = song;
+            element.userData = songPath;
 
             if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
             {
@@ -630,7 +630,6 @@ public class UIController : Singleton<UIController>
         element.RemoveManipulator((element.userData as PlaylistUserData).doubleClick);
     }
 
-
     class PlaylistUserData
     {
         public object type;
@@ -641,7 +640,10 @@ public class UIController : Singleton<UIController>
 
     void BindSongListItem(VisualElement element, int index)
     {
-        SongInfo song = (SongInfo)songList.itemsSource[index];
+        string songPath = (string)songList.itemsSource[index];
+
+        if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
+            return;
 
         ListItemData data = element.userData as ListItemData;
 
@@ -651,7 +653,7 @@ public class UIController : Singleton<UIController>
             element.userData = data;
         }
 
-        data.Song = song;
+        data.Song = songPath;
 
         song.AcquireAlbumCover();
 
@@ -736,7 +738,7 @@ public class UIController : Singleton<UIController>
         if (evt.button != 1)
             return;
 
-        SongInfo song = (SongInfo)((VisualElement)evt.currentTarget).userData;
+        string song = (string)((VisualElement)evt.currentTarget).userData;
 
         contextMenu.AddItem("Play", () => PlaySong(song));
 
@@ -831,10 +833,15 @@ public class UIController : Singleton<UIController>
         RefreshSongQueue();
     }
 
+    void PlaySong(string songPath)
+    {
+        MusicPlayer.PlayNow(songPath);
+
+        RefreshSongQueue();
+    }
+
     void PlaySongFromQueue(int index)
     {
-        Debug.Log($"Playing: {MusicPlayer.musicQueue[index].Title}");
-
         MusicPlayer.PlayIndex(index);
 
         RefreshSongQueue();
@@ -1015,37 +1022,46 @@ public class UIController : Singleton<UIController>
         OnAccentChange?.Invoke();
     }
 
-    public List<SongInfo> QuerySearch(SongInfo[] source, string query, QueryChecks checks)
+    public List<string> QuerySearch(string[] source, string query, QueryChecks checks)
     {
-        List<SongInfo> result = new();
+        List<string> result = new();
 
         if (checks.Title)
         {
-            foreach (SongInfo song in source)
+            foreach (string songPath in source)
             {
+                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
+                    continue;
+
                 if (song.Title != null)
                     if (song.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        result.Add(song);
+                        result.Add(song.SongPath);
             }
         }
 
         if (checks.Artist)
         {
-            foreach (SongInfo song in source)
+            foreach (string songPath in source)
             {
+                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
+                    continue;
+
                 if (song.Artists != null)
                     if (song.Artists.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        result.Add(song);
+                        result.Add(song.SongPath);
             }
         }
 
         if (checks.Album)
         {
-            foreach (SongInfo song in source)
+            foreach (string songPath in source)
             {
+                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
+                    continue;
+
                 if (song.Album != null)
                     if (song.Album.Contains(query, StringComparison.OrdinalIgnoreCase))
-                        result.Add(song);
+                        result.Add(song.SongPath);
             }
         }
 

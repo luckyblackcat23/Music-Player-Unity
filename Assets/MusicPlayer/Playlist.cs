@@ -218,6 +218,21 @@ public class Playlist
     }
 
     /// <summary>
+    /// Adds multiple songs to the playlist.
+    /// </summary>
+    public void AddSongs(IEnumerable<string> songs, bool save = true)
+    {
+        if (songs == null)
+            return;
+
+        foreach (string song in songs)
+            AddSong(song, false);
+
+        if (save)
+            Save();
+    }
+
+    /// <summary>
     /// Removes a song from the playlist.
     /// </summary>
     public void RemoveSong(SongInfo song, bool save = true)
