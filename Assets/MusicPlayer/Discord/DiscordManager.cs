@@ -117,6 +117,17 @@ public class DiscordManager : MonoBehaviour
             timestamps.SetStart(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) - (ulong)MusicPlayer.playbackTime * 1000);
             timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
 
+            ActivityAssets assets = new();
+
+            assets.SetLargeImage(artworkUrl);
+            assets.SetLargeText(MusicPlayer.CurrentSong().Album);
+
+            if (MusicPlayer.paused)
+            {
+                assets.SetSmallImage("pause");
+                assets.SetSmallText("Paused");
+            }
+
             activity.SetType(ActivityTypes.Listening);
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
