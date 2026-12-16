@@ -84,7 +84,7 @@ public class DiscordManager : MonoBehaviour
         assets.SetLargeImage(artworkUrl);
         assets.SetLargeText(MusicPlayer.CurrentSong().Album);
 
-        assets.SetSmallImage("pause");//evil fucked up unfixable line???
+        assets.SetSmallImage("pause");
         assets.SetSmallText("Paused");
 
         activity.SetAssets(assets);

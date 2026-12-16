@@ -1032,43 +1032,25 @@ public class UIController : Singleton<UIController>
     {
         List<string> result = new();
 
-        if (checks.Title)
+        foreach (string songPath in source)
         {
-            foreach (string songPath in source)
-            {
-                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
-                    continue;
+            if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
+                continue;
 
+            if (checks.Title)
                 if (song.Title != null)
                     if (song.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
                         result.Add(song.SongPath);
-            }
-        }
 
-        if (checks.Artist)
-        {
-            foreach (string songPath in source)
-            {
-                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
-                    continue;
-
+            if (checks.Artist)
                 if (song.Artists != null)
                     if (song.Artists.Contains(query, StringComparison.OrdinalIgnoreCase))
                         result.Add(song.SongPath);
-            }
-        }
 
-        if (checks.Album)
-        {
-            foreach (string songPath in source)
-            {
-                if (!MusicPlayer.GetCachedSong(songPath, out SongInfo song))
-                    continue;
-
+            if (checks.Album)
                 if (song.Album != null)
                     if (song.Album.Contains(query, StringComparison.OrdinalIgnoreCase))
                         result.Add(song.SongPath);
-            }
         }
 
         return result;
