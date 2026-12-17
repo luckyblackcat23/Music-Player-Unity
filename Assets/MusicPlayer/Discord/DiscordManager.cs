@@ -132,6 +132,7 @@ public class DiscordManager : MonoBehaviour
             activity.SetName(song.Title);
             activity.SetDetails(song.Title);
             activity.SetState(song.Artists);
+            activity.SetAssets(assets);
             activity.SetTimestamps(timestamps);
 
             client.UpdateRichPresence(activity, (ClientResult result) =>
