@@ -79,6 +79,9 @@ public class DiscordManager : MonoBehaviour
 
     public static void SetPauseDetails()
     {
+        if (EnableRichPresence.Get() == false)
+            return;
+
         ActivityAssets assets = new();
 
         assets.SetLargeImage(artworkUrl);
@@ -102,6 +105,9 @@ public class DiscordManager : MonoBehaviour
 
     public static void SetSimpleDetails()
     {
+        if (EnableRichPresence.Get() == false)
+            return;
+
         SongInfo song = MusicPlayer.CurrentSong();
 
         if (activity == null)

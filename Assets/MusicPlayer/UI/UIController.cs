@@ -761,6 +761,7 @@ public class UIController : Singleton<UIController>
 
             if (playlist == null) return;
 
+            //find a way to change this to index?
             playlist.AddSong(song);
         });
 
