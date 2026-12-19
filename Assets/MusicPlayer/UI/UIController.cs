@@ -1042,17 +1042,26 @@ public class UIController : Singleton<UIController>
             if (checks.Title)
                 if (song.Title != null)
                     if (song.Title.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    {
                         result.Add(song.SongPath);
+                        continue;
+                    }
 
             if (checks.Artist)
                 if (song.Artists != null)
                     if (song.Artists.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    {
                         result.Add(song.SongPath);
+                        continue;
+                    }
 
             if (checks.Album)
                 if (song.Album != null)
                     if (song.Album.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    {
                         result.Add(song.SongPath);
+                        continue;
+                    }
         }
 
         return result;

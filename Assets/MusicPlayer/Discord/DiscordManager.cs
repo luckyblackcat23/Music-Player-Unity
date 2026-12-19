@@ -24,8 +24,8 @@ public class DiscordManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     public static void Initialize()
     {
-        //if (Application.isEditor)
-            //return;
+        if (Application.isEditor)
+            return;
 
         client = new Client();
 
