@@ -478,7 +478,6 @@ public static class MusicPlayer
     {
         musicQueue.Clear();
         currentSongIndex = 0;
-        Stop();
     }
 
     public static void PlayAll(bool shuffle_ = false)
