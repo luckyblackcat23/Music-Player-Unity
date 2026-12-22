@@ -69,5 +69,10 @@ public static class Globals
         else
             Maximize();
     }
+
+    public static bool IsMaximized()
+    {
+        return IsZoomed(WindowHandle());
+    }
 #endif
 }

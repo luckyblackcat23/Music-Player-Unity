@@ -484,6 +484,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundPerformance
   foregroundFPS: 30
   backgroundFPS: 5
+  minimizedFPS: 2
 --- !u!1 &1143595323
 GameObject:
   m_ObjectHideFlags: 0
@@ -744,6 +745,8 @@ MonoBehaviour:
   LoopIcon: {fileID: 1985624535, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
   LoopSingleIcon: {fileID: 1431608731, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
   FolderIcon: {fileID: -366740783, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
+  MaximizeIcon: {fileID: -1947519622, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
+  RestoreIcon: {fileID: -256780802, guid: dde93689df3044747a6adfd581d9ae89, type: 3}
 --- !u!1 &2071200952
 GameObject:
   m_ObjectHideFlags: 0

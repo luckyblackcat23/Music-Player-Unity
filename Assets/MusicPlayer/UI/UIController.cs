@@ -105,6 +105,9 @@ public class UIController : Singleton<UIController>
 
     public Sprite FolderIcon;
 
+    public Sprite MaximizeIcon;
+    public Sprite RestoreIcon;
+
     void Awake()
     {
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(Initialize);
@@ -443,7 +446,7 @@ public class UIController : Singleton<UIController>
         playbackAlbumArt.RegisterCallback<MouseUpEvent>(evt => AlbumArtFocusUI.ShowFocusMenu());
 
         exitButton.clicked += Application.Quit;
-        restoreButton.clicked += Globals.ToggleMaximize;
+        restoreButton.clicked += ToggleMaximize;
         minimizeButton.clicked += Globals.Minimize;
 
         popOutButton.clicked += TogglePopOutView;
@@ -735,6 +738,14 @@ public class UIController : Singleton<UIController>
 
         });
 
+        if (playlistInfoDisplayed)
+        {
+            contextMenu.AddItem("Remove", () =>
+            {
+                selectedPlaylist.RemoveSong(song);
+            });
+        }
+
         contextMenu.Show(evt.position);
 
         evt.StopPropagation();
@@ -788,6 +799,13 @@ public class UIController : Singleton<UIController>
             case Playlist playlist:
 
                 contextMenu.AddItem("Play", () => PlayPlaylist(playlist));
+
+                contextMenu.AddItem("Shuffle And Play", () =>
+                {
+                    PlayPlaylist(playlist);
+                    MusicPlayer.ShuffleQueue();
+                });
+
 
                 contextMenu.AddItem("Queue Next", () =>
                 {
@@ -951,6 +969,15 @@ public class UIController : Singleton<UIController>
         playlistInfoDisplayed = false;
         songList.itemsSource = songs;
         RefreshSongList();
+    }
+
+    void ToggleMaximize()
+    {
+        Globals.ToggleMaximize();
+        if (Globals.IsMaximized())
+            restoreButton.IconImage = new StyleBackground(MaximizeIcon);
+        else
+            restoreButton.IconImage = new StyleBackground(RestoreIcon);
     }
 
     [ButtonMethod]

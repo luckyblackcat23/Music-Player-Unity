@@ -30,8 +30,6 @@ partial class AccentButton : Button
         set => accentImage.style.backgroundImage = value;
     }
 
-
-
     private VisualElement accentImage;
 
     public AccentButton()

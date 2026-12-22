@@ -46,7 +46,15 @@
                     <AccentButton name="ShuffleAll" icon-image="project://database/Assets/MusicPlayer/Sprites/MusicPlayerUIAssets.png?fileID=970811466&amp;guid=dde93689df3044747a6adfd581d9ae89&amp;type=3#MusicPlayerUIAssets_2" text="" class="ButtonHover ButtonPressed" style="width: 210px; height: 50px; align-self: center; border-left-color: rgb(100, 100, 100); border-right-color: rgb(100, 100, 100); border-top-color: rgb(100, 100, 100); border-bottom-color: rgb(100, 100, 100); border-top-width: 2px; border-right-width: 2px; border-bottom-width: 2px; border-left-width: 2px; font-size: 21px; -unity-text-align: middle-right; flex-direction: column-reverse; overflow: visible;">
                         <ui:Label text="Shuffle &amp; play" style="flex-grow: 1; font-size: 21px; padding-left: 40px; flex-shrink: 1; display: flex; position: absolute; top: 0; left: 11px; bottom: 0;"/>
                     </AccentButton>
+                    <AccentButton icon-image="project://database/Assets/MusicPlayer/Sprites/MusicPlayerUIAssets.png?fileID=935154823&amp;guid=dde93689df3044747a6adfd581d9ae89&amp;type=3#MusicPlayerUIAssets_4" style="border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; background-color: rgba(0, 0, 0, 0); position: relative;"/>
                     <ui:TextField placeholder-text="..." name="SearchBar" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; flex-grow: 1; align-self: stretch; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="SearchFiltersHolder" style="flex-grow: 0; position: relative; display: none;">
+                    <ui:VisualElement name="Checks" style="flex-grow: 1; position: absolute;">
+                        <ui:Toggle label="Toggle"/>
+                        <ui:Toggle label="Toggle"/>
+                        <ui:Toggle label="Toggle"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="PlaylistInfo" style="background-color: rgba(0, 0, 0, 0.22); border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px; margin-top: 10px; margin-right: 10px; margin-bottom: 10px; margin-left: 10px; padding-top: 25px; padding-right: 25px; padding-bottom: 25px; padding-left: 25px; flex-direction: row; display: none;">
                     <ui:Image name="PlaylistIcon" style="display: flex; width: 300px; aspect-ratio: 1; height: 300px; background-image: url(&quot;project://database/Assets/MusicPlayer/UI/DefaultIcon.jpg?fileID=2800000&amp;guid=28582260aa047af4daaf49c6706be7f5&amp;type=3#DefaultIcon&quot;); flex-shrink: 0; margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;"/>
