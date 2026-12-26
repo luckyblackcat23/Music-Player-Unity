@@ -61,7 +61,7 @@
                     <ui:VisualElement name="Text" style="flex-grow: 1; margin-left: 20px;">
                         <ui:Label text="Playlist/Album Title" name="PlaylistTitle" style="font-size: 40px;"/>
                     </ui:VisualElement>
-                    <AccentButton name="PlaylistInfoExitButton" icon-image="project://database/Assets/MusicPlayer/Sprites/MusicPlayerUIAssets.png?fileID=315903273&amp;guid=dde93689df3044747a6adfd581d9ae89&amp;type=3#MusicPlayerUIAssets_9" style="height: 36px; aspect-ratio: 1; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(0, 0, 0, 0); width: 36px; margin-top: 2px; margin-right: 2px; margin-bottom: 2px; margin-left: 2px;"/>
+                    <AccentButton name="PlaylistInfoExitButton" icon-image="project://database/Assets/MusicPlayer/Sprites/MusicPlayerUIAssets.png?fileID=315903273&amp;guid=dde93689df3044747a6adfd581d9ae89&amp;type=3#MusicPlayerUIAssets_9" style="height: 36px; aspect-ratio: 1; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(0, 0, 0, 0); width: 36px; margin-top: 2px; margin-right: 2px; margin-bottom: 2px; margin-left: 2px; position: absolute; top: -9px; left: -9px;"/>
                 </ui:VisualElement>
                 <ui:ListView name="SongList" fixed-item-height="100" class="panel" style="flex-grow: 1; margin-left: 10px; margin-right: 10px;"/>
             </ui:VisualElement>

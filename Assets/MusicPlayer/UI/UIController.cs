@@ -14,6 +14,8 @@ public class UIController : Singleton<UIController>
         public string SongPath;
     }
 
+    public static bool UIReady;
+
     public bool playbackSliderDragged;
 
     Playlist selectedPlaylist;
@@ -144,7 +146,7 @@ public class UIController : Singleton<UIController>
         if (!MusicPlayer.paused && !playbackSliderDragged)
             playbackSlider.value = MusicPlayer.playbackTime.Get();
 
-        int currentSecond = Mathf.FloorToInt(MusicPlayer.playbackTime);
+        int currentSecond = Mathf.FloorToInt(MusicPlayer.playbackTime.Get());
 
         if (currentSecond != lastDisplayedSecond && playbackTime != null)
         {
@@ -485,6 +487,8 @@ public class UIController : Singleton<UIController>
 
         playbackSlider.RegisterCallback<MouseCaptureEvent>(OnPlaybackDrag);
         playbackSlider.RegisterCallback<MouseCaptureOutEvent>(OnPlaybackRelease);
+
+        UIReady = true;
     }
 
     void BindQueueItem(VisualElement element, int index)

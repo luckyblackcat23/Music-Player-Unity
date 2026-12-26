@@ -21,7 +21,10 @@ public class StartUp : MonoBehaviour
 
     public static bool debug;
 
-    public static event Action OnLoad;
+    public static event Action OnLoadAfterScene;
+    public static event Action OnLoadAfterUI;
+    public static event Action OnLoadAfterFade;
+
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     public static void Initialization()
@@ -93,7 +96,11 @@ public class StartUp : MonoBehaviour
         // Load the main scene.
         SceneManager.LoadScene(1, LoadSceneMode.Additive);
 
-        OnLoad?.Invoke();
+        OnLoadAfterScene?.Invoke();
+
+        yield return new WaitUntil(() => UIController.UIReady);
+
+        OnLoadAfterUI?.Invoke();
 
         // Fade out the startup UI.
         fade = 1f;
@@ -113,6 +120,8 @@ public class StartUp : MonoBehaviour
         icon.style.opacity = 0f;
 
         SceneManager.UnloadSceneAsync(0);
+
+        OnLoadAfterFade?.Invoke();
     }
 
     [ButtonMethod]

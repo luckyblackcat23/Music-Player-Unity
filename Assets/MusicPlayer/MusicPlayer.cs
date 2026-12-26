@@ -58,12 +58,17 @@ public static class MusicPlayer
     public static SongInfo CurrentSong()
     {
         if (musicQueue == null || musicQueue?.Count == 0)
+        {
+            if (Globals.debug)
+                Debug.LogWarning("music queue is null or empty");
+
             return null;
+        }
         else
         {
             string path = musicQueue[currentSongIndex];
 
-            if (GetCachedSong(musicQueue[currentSongIndex], out SongInfo song))
+            if (GetCachedSong(path, out SongInfo song))
                 return song;
             else
             {
@@ -121,9 +126,11 @@ public static class MusicPlayer
 
             SaveQueue.RemoveAllSongs();
             SaveQueue.AddSongs(musicQueue);
+            currentSongIndexSave.Set(currentSongIndex);
         });
 
-        StartUp.OnLoad += () => 
+        //basically just here for UI to work
+        StartUp.OnLoadAfterScene += () => 
         {
             SaveQueue.Load();
 
@@ -132,10 +139,23 @@ public static class MusicPlayer
                 AddPlaylist(SaveQueue);
 
                 currentSongIndex = currentSongIndexSave.Get();
+
+                //wack but hopefully working solution
+                UnityAction pauseAction = null;
+
+                pauseAction = () =>
+                {
+                    Pause();
+                    OnPlay.RemoveListener(pauseAction);
+                };
+
+                OnPlay.AddListener(pauseAction);
             }
             else
                 playbackTime.Set(0);
         };
+
+        StartUp.OnLoadAfterUI += () => Play();
 
         PlaylistDirectoryNode = FileNode.BuildTree(Globals.PlaylistsPath);
     }
@@ -613,10 +633,7 @@ public static class MusicPlayer
             SongInfo song = new SongInfo(fileInfo[i].FullName);
             cachedSongs.Add(fileInfo[i].FullName, song);
 
-            tasks.Add(Task.Run(() =>
-            {
-                song.GetSimpleMetaData();
-            }));
+            tasks.Add(Task.Run(() => song.GetSimpleMetaData()));
         }
 
         await Task.WhenAll(tasks);
@@ -649,10 +666,13 @@ public static class MusicPlayer
             return false;
         }
 
-        string targetPath = Path.GetFullPath(path);
+        if (!string.IsNullOrEmpty(path))
+        {
+            string targetPath = Path.GetFullPath(path);
 
-        if (cachedSongs.TryGetValue(targetPath, out song))
-            return true;
+            if (cachedSongs.TryGetValue(targetPath, out song))
+                return true;
+        }
 
         return false;
     }
