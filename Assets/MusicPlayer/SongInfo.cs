@@ -1,6 +1,7 @@
-using UnityEngine;
 using System;
 using System.IO;
+using System.Linq;
+using UnityEngine;
 
 //future improvement: Seperate loading romanized stuff and album covers
 [Serializable]
@@ -184,8 +185,10 @@ public class SongInfo
                 {
                     try
                     {
-                        // Read bytes
-                        byte[] data = tfile.Tag.Pictures[0].Data.Data;
+                        //sort through and remove any non picture meta data
+                        var pictures = tfile.Tag.Pictures.Where(pic => pic.Type != TagLib.PictureType.NotAPicture && pic.MimeType.StartsWith("image/"));
+
+                        TagLib.IPicture picture = pictures.FirstOrDefault(p => p.Type == TagLib.PictureType.FrontCover) ?? pictures.FirstOrDefault();
 
                         CoverMimeType = tfile.Tag.Pictures[0].MimeType;
 
@@ -193,7 +196,7 @@ public class SongInfo
                         Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
 
                         // Load image data
-                        tex.LoadImage(data); // Automatically resizes the texture
+                        tex.LoadImage(picture.Data.Data); // Automatically resizes the texture
 
                         AlbumCover = tex;
                     }

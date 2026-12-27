@@ -392,6 +392,12 @@ public abstract class SaveVariable
 
     public abstract string GetAsString();
     public abstract void SetFromString(string value);
+
+    /// <summary>
+    /// Saves the file this variable is in
+    /// If for whatever reason you dont want to save a variable immediately. Maybe make a seperate save file for that variable
+    /// </summary>
+    public void Save() => SaveFile.Save();
 }
 
 

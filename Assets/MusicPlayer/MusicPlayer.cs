@@ -127,6 +127,7 @@ public static class MusicPlayer
             SaveQueue.RemoveAllSongs();
             SaveQueue.AddSongs(musicQueue);
             currentSongIndexSave.Set(currentSongIndex);
+            currentSongIndexSave.Save();
         });
 
         //basically just here for UI to work
