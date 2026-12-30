@@ -236,7 +236,7 @@ public class DiscordManager : MonoBehaviour
         }
     }
 
-    static bool presenceSet;
+    static bool initialPresenceSet;
 
     private static void ClientReady()
     {
@@ -244,10 +244,15 @@ public class DiscordManager : MonoBehaviour
 
         if(EnableRichPresence.Get() == true)
         {
-            if (presenceSet == false)
+            if (initialPresenceSet == false)
             {
                 SetDefaultDetails();
-                presenceSet = true;
+                initialPresenceSet = true;
+            }
+            else
+            {
+                //i THINK this fixes the issue where discord removes the activity occasionally
+                _ = HandleRichPresence();
             }
         }
     }

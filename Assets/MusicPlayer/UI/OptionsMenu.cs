@@ -23,6 +23,12 @@ public class OptionsMenu : MonoBehaviour
     EnumField screenScaleMode;
 
     public static SaveEnum<PanelScaleMode> screenScaleModeSave = new SaveEnum<PanelScaleMode>("ScreenScaleMode");
+    
+    //constant pixel size
+    //scale
+
+    //scale with screen size
+    //vector2field screen x and y 
 
     //audio normalisation
     Toggle audioNormalisation;
