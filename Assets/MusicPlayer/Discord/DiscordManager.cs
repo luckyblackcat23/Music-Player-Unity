@@ -6,7 +6,7 @@ using Tools;
 
 public class DiscordManager : MonoBehaviour
 {
-    private static ulong clientId = 1580666034292265022; // Set this in the Unity Inspector from the dev portal
+    private static ulong clientId = 1580666034292265022; // find a safer way to safe this
 
     private static Client client;
     private static Activity activity;
@@ -49,6 +49,9 @@ public class DiscordManager : MonoBehaviour
         MusicPlayer.OnPause.AddListener(SetPauseDetails);
         MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
         MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
+
+        StartUp.OnLoadAfterScene += SetDefaultDetails
+            ;
     }
 
     private void OnDisable()
@@ -242,7 +245,8 @@ public class DiscordManager : MonoBehaviour
 
         if(EnableRichPresence.Get() == true)
         {
-            SetDefaultDetails();
+            //client ready calls kidna randomly sometimes. commenting this out here for now
+            //SetDefaultDetails();
         }
     }
 
