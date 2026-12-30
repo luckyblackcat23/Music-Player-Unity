@@ -49,8 +49,6 @@ public class DiscordManager : MonoBehaviour
         MusicPlayer.OnPause.AddListener(SetPauseDetails);
         MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
         MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
-
-        StartUp.OnLoadAfterScene += SetDefaultDetails;
     }
 
     private void OnDisable()
@@ -238,14 +236,19 @@ public class DiscordManager : MonoBehaviour
         }
     }
 
+    static bool presenceSet;
+
     private static void ClientReady()
     {
         activity = new Activity();
 
         if(EnableRichPresence.Get() == true)
         {
-            //client ready calls kidna randomly sometimes. commenting this out here for now
-            //SetDefaultDetails();
+            if (presenceSet == false)
+            {
+                SetDefaultDetails();
+                presenceSet = true;
+            }
         }
     }
 
