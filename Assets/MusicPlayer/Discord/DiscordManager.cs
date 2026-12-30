@@ -50,8 +50,7 @@ public class DiscordManager : MonoBehaviour
         MusicPlayer.OnPlay.AddListener(SetSimpleDetails);
         MusicPlayer.OnSongTimeSet.AddListener(SetSimpleDetails);
 
-        StartUp.OnLoadAfterScene += SetDefaultDetails
-            ;
+        StartUp.OnLoadAfterScene += SetDefaultDetails;
     }
 
     private void OnDisable()
