@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
-using static UnityEngine.Analytics.IAnalytic;
 
 public class UIController : Singleton<UIController>
 {
@@ -483,7 +482,6 @@ public class UIController : Singleton<UIController>
         volumeSlider.RegisterValueChangedCallback(evt => MusicPlayer.UserVolume = evt.newValue);
 
         MusicPlayer.OnSongShuffle.AddListener(RefreshSongQueue);
-        MusicPlayer.OnSongChange.AddListener(RefreshSongQueue);
 
         playbackSlider.RegisterCallback<MouseCaptureEvent>(OnPlaybackDrag);
         playbackSlider.RegisterCallback<MouseCaptureOutEvent>(OnPlaybackRelease);
@@ -768,7 +766,12 @@ public class UIController : Singleton<UIController>
         if (evt.button != 1)
             return;
 
-        string song = (string)((VisualElement)evt.currentTarget).userData;
+        ListItemData data = ((VisualElement)evt.currentTarget).userData as ListItemData;
+
+        if (data == null || string.IsNullOrEmpty(data.SongPath))
+            return;
+
+        string song = data.SongPath;
 
         contextMenu.AddItem("Play", () => PlaySong(song));
 
