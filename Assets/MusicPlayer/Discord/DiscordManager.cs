@@ -194,11 +194,12 @@ public class DiscordManager : MonoBehaviour
         timestamps.SetEnd(ulong.Parse(DateTime.UtcNow.ToUnixTimeMilliSeconds()) + (ulong)(song.Duration - MusicPlayer.playbackTime) * 1000);
         activity.SetTimestamps(timestamps);
 
+        ActivityAssets assets = new();
+
+        assets = new ActivityAssets();
+
         if (!string.IsNullOrEmpty(artworkUrl))
         {
-            ActivityAssets assets = new();
-
-            assets = new ActivityAssets();
             assets.SetLargeImage(artworkUrl);
             assets.SetLargeText(song.Album);
 
@@ -207,8 +208,8 @@ public class DiscordManager : MonoBehaviour
 
         if (MusicPlayer.paused)
         {
-            SetPauseDetails();
-            return;
+            assets.SetSmallImage("pause");
+            assets.SetSmallText("Paused");
         }
 
         client.UpdateRichPresence(activity, (ClientResult result) =>
