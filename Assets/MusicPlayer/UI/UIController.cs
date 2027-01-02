@@ -499,8 +499,16 @@ public class UIController : Singleton<UIController>
 
             if (!song.MetaDataLoaded)
             {
+                Action evt = null;
+
+                evt = () =>
+                {
+                    song.OnMetaDataLoaded -= evt;
+                    songQueue.RefreshItem(index);
+                };
+
+                song.OnMetaDataLoaded += evt;
                 song.GetSongInfo();
-                song.OnMetaDataLoaded += () => songQueue.RefreshItem(index);
             }
 
             element.Q<Label>("title").text = song.Title;
@@ -670,8 +678,6 @@ public class UIController : Singleton<UIController>
 
         data.SongPath = songPath;
 
-        song.AcquireAlbumCover();
-
         if (!song.MetaDataLoaded)
         {
             song.GetSongInfo();
@@ -683,6 +689,7 @@ public class UIController : Singleton<UIController>
 
         if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
         {
+            song.AcquireAlbumCover();
             VisualElement albumArt = element.Q<VisualElement>("albumArt");
             albumArt.style.backgroundImage = song.AlbumCover;
         }
