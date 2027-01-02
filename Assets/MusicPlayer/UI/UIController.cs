@@ -11,6 +11,7 @@ public class UIController : Singleton<UIController>
     {
         public FileNode playlist;
         public string SongPath;
+        public bool AlbumCoverAcquired;
     }
 
     public static bool UIReady;
@@ -495,8 +496,6 @@ public class UIController : Singleton<UIController>
 
         if (MusicPlayer.GetCachedSong(songPath, out SongInfo song))
         {
-            song.AcquireAlbumCover();
-
             if (!song.MetaDataLoaded)
             {
                 Action evt = null;
@@ -527,6 +526,9 @@ public class UIController : Singleton<UIController>
 
             if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
             {
+                song.AcquireAlbumCover();
+                data.AlbumCoverAcquired = true;
+
                 VisualElement albumArt = element.Q<VisualElement>("albumArt");
                 albumArt.style.backgroundImage = song.AlbumCover;
             }
@@ -690,6 +692,8 @@ public class UIController : Singleton<UIController>
         if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
         {
             song.AcquireAlbumCover();
+            data.AlbumCoverAcquired = true;
+
             VisualElement albumArt = element.Q<VisualElement>("albumArt");
             albumArt.style.backgroundImage = song.AlbumCover;
         }
@@ -706,19 +710,21 @@ public class UIController : Singleton<UIController>
 
     void UnbindListItem(VisualElement element, int index)
     {
-        ListItemData data = element.userData as ListItemData;
-
-        if (data == null)
+        if (element.userData is not ListItemData data)
             return;
 
-        if (!MusicPlayer.GetCachedSong(data.SongPath, out SongInfo song))
-            return;
+        VisualElement albumArt = element.Q<VisualElement>("albumArt");
 
-        if (song != MusicPlayer.CurrentSong())
+        if (albumArt != null)
+            albumArt.style.backgroundImage = StyleKeyword.None;
+
+        if (data.AlbumCoverAcquired &&
+            MusicPlayer.GetCachedSong(data.SongPath, out SongInfo song))
         {
             song.DisposeAlbumCover();
         }
 
+        data.AlbumCoverAcquired = false;
         data.SongPath = null;
     }
 
