@@ -509,7 +509,15 @@ public class UIController : Singleton<UIController>
             element.Q<Label>("artist").text = song.Artists;
             element.Q<Label>("duration").text = song.MetaDataLoaded ? song.Duration.ToString() : "--:--";
 
-            element.userData = songPath;
+            ListItemData data = element.userData as ListItemData;
+
+            if (data == null)
+            {
+                data = new ListItemData();
+                element.userData = data;
+            }
+
+            data.SongPath = songPath;
 
             if (songInfoDisplayMode == SongInfoDisplayMode.ArtDisplay)
             {
