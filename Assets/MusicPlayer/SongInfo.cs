@@ -247,7 +247,14 @@ public class SongInfo
         using (var tfile = TagLib.File.Create(SongPath))
         {
             if (tfile.Tag.Pictures.Length > 0)
-                return tfile.Tag.Pictures[0].Data.Data;
+            {
+                //sort through and remove any non picture meta data
+                var pictures = tfile.Tag.Pictures.Where(pic => pic.Type != TagLib.PictureType.NotAPicture && pic.MimeType.StartsWith("image/"));
+
+                TagLib.IPicture picture = pictures.FirstOrDefault(p => p.Type == TagLib.PictureType.FrontCover) ?? pictures.FirstOrDefault();
+
+                return picture.Data.Data;
+            }
         }
 
         return null;

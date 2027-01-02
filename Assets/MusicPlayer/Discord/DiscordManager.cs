@@ -205,6 +205,12 @@ public class DiscordManager : MonoBehaviour
             activity.SetAssets(assets);
         }
 
+        if (MusicPlayer.paused)
+        {
+            SetPauseDetails();
+            return;
+        }
+
         client.UpdateRichPresence(activity, (ClientResult result) =>
             {
                 if (result.Successful())
