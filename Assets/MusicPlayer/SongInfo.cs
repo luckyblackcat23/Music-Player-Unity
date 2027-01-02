@@ -196,7 +196,10 @@ public class SongInfo
                         Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
 
                         // Load image data
-                        tex.LoadImage(picture.Data.Data); // Automatically resizes the texture
+                        tex.LoadImage(picture.Data.Data, true); // Automatically resizes the texture
+
+                        if(AlbumCover != null)
+                            UnityEngine.Object.Destroy(AlbumCover);
 
                         AlbumCover = tex;
                     }

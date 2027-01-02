@@ -130,6 +130,14 @@ public class UIController : Singleton<UIController>
         playbackSlider.UnregisterCallback<MouseCaptureOutEvent>(OnPlaybackRelease);
 
         GetComponent<PanelRenderer>().UnregisterUIReloadCallback(Initialize);
+
+        MusicPlayer.OnSongChange.RemoveListener(OnSongChanged);
+
+        if (playbackAlbumArt != null)
+            playbackAlbumArt.style.backgroundImage = StyleKeyword.None;
+
+        playbackBarSong?.DisposeAlbumCover();
+        playbackBarSong = null;
     }
 
     private int lastDisplayedSecond = -1;
@@ -221,43 +229,7 @@ public class UIController : Singleton<UIController>
         playbackSlider = root.Q<Slider>("PlaybackSlider");
 
         //initialize song change event
-        MusicPlayer.OnSongChange.AddListener(() =>
-        {
-            SongInfo currentSong = MusicPlayer.CurrentSong();
-
-            Debug.Log(currentSong.Title);
-
-            if (currentSong == null)
-                return;
-
-            playbackSlider.highValue = (float)currentSong.Duration;
-
-            if (currentSong.MetaDataLoaded)
-            {
-                playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
-
-                songTitle.text = currentSong.Title;
-                songArtist.text = currentSong.Artists;
-            }
-            else
-            {
-                currentSong.GetSongInfo(true);
-
-                currentSong.OnMetaDataLoaded += () =>
-                {
-                    // Make sure this is still the active song
-                    if (MusicPlayer.CurrentSong() != currentSong)
-                        return;
-
-                    playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
-
-                    songTitle.text = currentSong.Title;
-                    songArtist.text = currentSong.Artists;
-                };
-            }
-
-            RefreshSongQueue();
-        });
+        MusicPlayer.OnSongChange.AddListener(OnSongChanged);
 
         playlistInfoExitButton.clicked += HidePlaylistInfo;
 
@@ -498,15 +470,6 @@ public class UIController : Singleton<UIController>
         {
             if (!song.MetaDataLoaded)
             {
-                Action evt = null;
-
-                evt = () =>
-                {
-                    song.OnMetaDataLoaded -= evt;
-                    songQueue.RefreshItem(index);
-                };
-
-                song.OnMetaDataLoaded += evt;
                 song.GetSongInfo();
             }
 
@@ -864,6 +827,46 @@ public class UIController : Singleton<UIController>
         contextMenu.Show(evt.position);
 
         evt.StopPropagation();
+    }
+
+    private SongInfo playbackBarSong;
+
+    void OnSongChanged()
+    {
+        SongInfo currentSong = MusicPlayer.CurrentSong();
+
+        if (currentSong == null)
+        {
+            playbackAlbumArt.style.backgroundImage = StyleKeyword.None;
+
+            playbackBarSong?.DisposeAlbumCover();
+            playbackBarSong = null;
+
+            return;
+        }
+
+        if (playbackBarSong != currentSong)
+        {
+            // Release the previous album cover.
+            playbackAlbumArt.style.backgroundImage = StyleKeyword.None;
+            playbackBarSong?.DisposeAlbumCover();
+
+            // Acquire the new album cover.
+            playbackBarSong = currentSong;
+            playbackBarSong.AcquireAlbumCover();
+        }
+
+        if (!currentSong.MetaDataLoaded)
+            currentSong.GetSongInfo();
+
+        playbackAlbumArt.style.backgroundImage = new StyleBackground(currentSong.AlbumCover);
+
+        songTitle.text = currentSong.Title;
+        songArtist.text = currentSong.Artists;
+
+        playbackSlider.highValue = (float)currentSong.Duration;
+
+        RefreshSongQueue();
     }
 
     void OnPlaybackDrag(MouseCaptureEvent e)
